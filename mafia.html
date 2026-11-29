@@ -1824,7 +1824,7 @@ if(rk>=0&&!(gfMe().bw||{})[wid]){try{await runTransaction(ref(db,DBB+'/gfish/'+m
 if(rk<0){let grace=false;try{await runTransaction(ref(db,DBB+'/gfish/'+me+'/bm'),c=>{c=c||{n:0,l:0};if(c.l===wid)return c;c.l=wid;c.n=(c.n||0)+1;if(c.n>=3&&!c.g){c.g=1;grace=true}return c})}catch(e){}
 if(grace){await bthPay(38);try{await runTransaction(ref(db,DBB+'/profiles/'+me),c=>{c=c||{};c.ght=c.ght||{};c.ght.h16=1;return c})}catch(e){}setTimeout(()=>toast('세 번이나 한발 늦었어요. 그래도 괜찮아요 — 「서른여덟 해」 칭호와 +38달란트'),1500)}
 else setTimeout(()=>toast('한발 늦었어요… 이번엔 다른 사람이 먼저 들어갔어요'),1200)}}
-let bthAnn=0;setInterval(()=>{const w=bthOn();if(!w||bthAnn===w.id||!me)return;bthAnn=w.id;const el=$('gfz'),here=el&&el.style.display!=='none'&&gfSpot===3;if(here||gfDex(me)>0){toast('베데스다 연못이 움직였어요! 지금 먼저 낚는 3명에게 달란트 (90초)');try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}if(here)gfSfx('sparkle')}try{gfUI()}catch(e){}},2000);
+let bthAnn=0;setInterval(()=>{const w=bthOn();if(!w||bthAnn===w.id||!me)return;bthAnn=w.id;const el=$('gfz'),here=el&&el.style.display!=='none'&&gfSpot===3;if(here||gfDex(me)>0){toast(TX()?'공용 항목이 열렸어요 (90초)':'베데스다 연못이 움직였어요! 지금 먼저 낚는 3명에게 달란트 (90초)');try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}if(here)gfSfx('sparkle')}try{gfUI()}catch(e){}},2000);
 function gfPick(sp){const bo=sp===3&&bthOn(),W0=bo?[30,30,22,12,5,1.5]:GFW,fs=GF.L.filter(f=>f.sp===sp&&!(sp===3&&f.rar===5&&!bo)),rs=[...new Set(fs.map(f=>f.rar))],tot=rs.reduce((a,r)=>a+W0[r],0);let u=Math.random()*tot,rr=rs[0];for(const r of rs){if(u<W0[r]){rr=r;break}u-=W0[r]}let c=fs.filter(f=>f.rar===rr);{const wx=gfEnv(sp).wx,fv=c.filter(f=>gfWxFav(f,wx));if(fv.length&&Math.random()<.4)c=fv}const own=gfMe().c||{},dx=Object.keys(own).length;if(dx<40&&Math.random()<.6){const u=c.filter(f=>!own[f.id]);if(u.length)c=u}return c[Math.random()*c.length|0]}
 function gfLen(f){const g=Math.random()<.045,r=g?1.3+Math.random()*.6:.55+Math.pow(Math.random(),1.4)*.7;return{len:Math.max(1,Math.round(f.len*r)),wl:g}}
 const GFTY={shark:'dash',whale:'dash',sturgeon:'dash',sail:'jump',eel:'zig',needle:'zig',flat:'dive',ray:'dive',angler:'dive',puff:'stay',box:'stay',disc:'stay',seahorse:'stay'};
@@ -2020,7 +2020,7 @@ else if(st==='bite')h=`상태   <span class="f">▶ 응답 도착 — 지금 확
 else if(st==='wait'||st==='nib'||st==='cast')h=`상태   ${st==='cast'?'연결 중':'처리 중'}${dt}${st==='nib'?' <span class="k">(신호 약함)</span>':''}\n\n<span class="k">‘확인’이 뜰 때만 누르세요</span>\n`;
 else h=`상태   대기\n${gfTxM?'최근   '+esc(gfTxM):'최근   -'}\n\n<span class="k">새 항목 → 응답 오면 확인 → 꾹 눌러 저장</span>`;
 if(h!==gfTxL){gfTxL=h;el.innerHTML=h}}
-function gfRender(g){const el=$('gfz');if(!el)return;if(!gfCan(g)){el.style.display='none';if(gfS.st!=='idle'){gfS={st:'idle'};gfHold=false}return}el.style.display='block';
+function gfRender(g){const el=$('gfz');if(!el)return;if(!gfCan(g)){if(el.classList.contains('fs')){el.classList.remove('fs');document.body.classList.remove('gffs');gfFit()}el.style.display='none';if(gfS.st!=='idle'){gfS={st:'idle'};gfHold=false}return}el.style.display='block';
 const gh=gfGh(g),busy=!!(g&&g.roles&&g.roles[me]&&g.alive[me]&&['vote','trial','night'].includes(g.phase)),tab=busy?'town':'game';if(el.dataset.tab!==tab){el.dataset.tab=tab;const an=tab==='game'?$('me'):$('gfpb');if(an&&an.parentNode)an.parentNode.insertBefore(el,an.nextSibling)}if(!gh&&gfSpot===2)gfSpot=0;
 if(!el.dataset.b){el.dataset.b=1;el.innerHTML=`<div class="t" id="gfH"></div><div class="seg brseg" id="gfTb"></div><div id="gfF"><div class="gfsp" id="gfSps"></div><div class="gfcw"><canvas id="gfCv" width="680" height="420"></canvas></div><div class="gftx" id="gfTx"></div><button class="p gfb" id="gfB">낚싯대 던지기</button><div class="gfr" id="gfR"></div></div><div id="gfP" class="brb"></div><div id="gfHud"><div id="gfHt"></div><div id="gfHb"></div><div id="gfHr"></div><button id="gfAct">던지기</button></div>`;
 const cv=$('gfCv'),b=$('gfB'),tq=$('gfTx'),ga=$('gfAct'),dn=e=>{e.preventDefault();if(el.classList.contains('fs')&&gfT!=='f'&&e.currentTarget!==ga)return;if(gfS.st==='reel'){gfHold=true;ga.classList.add('dn');return}gfBtn()},up=()=>{gfHold=false;ga.classList.remove('dn')};
@@ -2145,7 +2145,7 @@ const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l,sx=a[0]+ux*2
 return`<path d="M${sx} ${sy} Q${cx} ${cy} ${ex} ${ey}" fill="none" stroke="${c}" stroke-width="2.5" marker-end="url(#ar${c.slice(1)})"/>`}
 
 const EM=['👏','😱','🤡','😂','💀'];
-window.pred=t=>{if(ph()==='vote'&&run(G()))set(ref(db,ROOT+'/ghost/'+G().day+'/pred/'+P()),t)};
+window.pred=t=>{const g0=G(),p0=P();if(g0&&g0.roles&&g0.roles[p0]&&g0.alive[p0]&&!(g0.rise&&g0.rise[p0]))return;if(ph()==='vote'&&run(G()))set(ref(db,ROOT+'/ghost/'+G().day+'/pred/'+P()),t)};
 window.emo=i=>{if(!P())return;const g=G(),d=Math.min(hp||HT,HT),mine=((((D.ghost||{})[d]||{}).emo||{})[i]||{})[P()];set(ref(db,ROOT+'/ghost/'+d+'/emo/'+i+'/'+P()),mine?null:true)};
 function ghostUI(g,p,d,lv){const pl=P(),gh=D.ghost||{};let h='';
 if(lv&&(ghP(g,pl))){const cur=((gh[d]||{}).pred||{})[pl];h+=`<div class="t" style="margin-top:10px">🔮 오늘 사망자 예측 (현재: ${cur?(cur==='-'?'아무도 안 죽음':cur):'미선택'})</div><div class="g2">${al(g).map(n=>btn(n,`pred('${n}')`,cur===n,'')).join('')}${btn('🕊️ 아무도 안 죽음',`pred('-')`,cur==='-','g')}</div><div class="sm">처형 또는 밤 사망 중 한 명이라도 맞히면 +1점! 낮 투표가 끝나기 전까지 바꿀 수 있어요</div>`}
