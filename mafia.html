@@ -667,7 +667,7 @@ function storyHTML(g){
 const R=n=>{const r=g.roles[n];return r?RN[r].split(' ').slice(1).join(' '):''},top=o=>{const c={};Object.values(o||{}).forEach(t=>{if(t!=='-')c[t]=(c[t]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1])};
 let h='<div class="t">그날 밤 무슨 일이</div><div class="sm" style="margin-bottom:10px">이번 판의 모든 선택을 공개해요</div><div class="story">';
 for(let d=1;d<=g.day;d++){const V=D.votes[d]||{},N=D.night[d]||{},r=RES(g,d),tv=top(V);
-h+=`<div class="st-d"><div class="st-h">${d}일차 낮</div><div>${tv.length?'표: '+tv.slice(0,3).map(([n,v])=>esc(n)+' '+v+'표').join(', '):'투표 없음'}</div><div>${r.ex?`→ <b>${esc(r.ex.n)}</b> 처형 · ${r.ex.maf?'<b class="st-m">마피아였어요</b>':R(r.ex.n)+'였어요'}`:'→ 처형 없음'}</div></div>`;
+h+=`<div class="st-d"><div class="st-h">${d}일차 낮</div><div>${tv.length?'표: '+tv.slice(0,3).map(([n,v])=>esc(n)+' '+v+'표').join(', '):'투표 없음'}</div><div>${r.ex?`→ <b>${esc(r.ex.n)}</b> 처형 · ${r.ex.maf?'<b class="st-m">마피아였어요</b>':R(r.ex.n)+iyeot(R(r.ex.n))+'어요'}`:'→ 처형 없음'}</div></div>`;
 const hasN=['mafia','doctor','police','detective'].some(k=>Object.keys(N[k]||{}).length)||r.kl;if(!hasN)continue;
 const mt=top(N.mafia),ml=Object.keys(N.mafia||{}),dl=Object.entries(N.doctor||{}),pl=Object.keys(N.police||{}),el2=Object.entries(N.detective||{});
 h+=`<div class="st-d st-n"><div class="st-h">${d}일차 밤</div>`+(ml.length?`<div>마피아 <b class="st-m">${ml.map(esc).join(', ')}</b> → <b>${mt.length?esc(mt[0][0])+'</b> 습격':'아무도 안 고름</b>'}</div>`:'')
@@ -776,6 +776,7 @@ if(calSel){h+=`<div class="sm" style="margin:12px 2px 6px">${+calSel.slice(5,7)}
 else if(!Object.keys(I).length)h+='<div class="sm" style="margin-top:10px">이번 업데이트부터 끝난 판이 달력에 기록돼요. 점이 찍힌 날을 누르면 그날 판을 다시 볼 수 있어요.</div>';
 el.innerHTML=h}
 /* ===== 판 다시보기 웹툰 ===== */
+function iyeot(w){w=String(w||'');const c=w.charCodeAt(w.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'이었':'였'}
 let wtA=null;
 const wtFig=(n,o)=>{o=o||{};const w=o.w||52;return`<div class="wtf${o.dead?' dd':''}${o.cl?' '+o.cl:''}"><svg viewBox="-22 -62 44 66" style="width:${w}px;height:${(w*1.5)|0}px">${sprite(chOf(n),pfOf(n).eq||{},o.v||'f')}</svg><small>${esc(n)}${o.tag?`<i>${esc(o.tag)}</i>`:''}</small></div>`};
 const wtLie=n=>`<div class="wtf wtly">${lying(n)}<small>${esc(n)}</small></div>`;
@@ -790,7 +791,7 @@ cuts.push({p:99,h:wtCut('wd',`${+t0.slice(5,7)}월 ${+t0.slice(8,10)}일 · ${ns
 for(let d=1;d<=(g.day||1);d++){const V=D.votes[d]||{},N=D.night[d]||{},r=RES(g,d),tv=top(V);
 if(tv.length){const[tn,tc]=tv[0],vs=Object.keys(V).filter(k=>V[k]===tn&&k!==tn),wy=vs.map(v=>[v,(D.why[d]||{})[v]]).find(x=>x[1]);
 cuts.push({p:r.ex?60:25,h:wtCut('wd',`${d}일차 낮 · 투표`,`<div class="wtrow">${vs.slice(0,4).map(v=>wtFig(v,{w:42,v:'s'})).join('')}${vs.length>4?`<div class="wtar">+${vs.length-4}</div>`:''}<div class="wtar">→</div>${wtFig(tn,{w:60,tag:tc+'표'})}</div>`,wy?wtB(wy[0],wtS(wy[1])):'')})}
-if(r.ex)cuts.push({p:90,h:wtCut('wdk',`${d}일차 · 처형`,`${wtLie(r.ex.n)}<div class="wtbig${r.ex.maf?' m':''}">${r.ex.maf?'마피아였다!':esc(R(r.ex.n))+'였다…'}</div>`,LW(r.ex.n))});
+if(r.ex)cuts.push({p:90,h:wtCut('wdk',`${d}일차 · 처형`,`${wtLie(r.ex.n)}<div class="wtbig${r.ex.maf?' m':''}">${r.ex.maf?'마피아였다!':esc(R(r.ex.n))+iyeot(R(r.ex.n))+'다…'}</div>`,LW(r.ex.n))});
 const ml=Object.keys(N.mafia||{}),mt=top(N.mafia),tgt=mt.length?mt[0][0]:'';
 if(ml.length){const ms=MC.filter(x=>x.d===d&&x.ph==='night'),pk=[...ms.filter(x=>tgt&&x.m.includes(tgt)),...ms].filter((x,i,a)=>a.indexOf(x)===i).slice(0,2).sort((x,y)=>x.at-y.at);
 cuts.push({p:pk.length?55:30,h:wtCut('wn',`${d}일차 밤 · 마피아 회의`,`<div class="wtrow">${ml.map(n=>wtFig(n,{w:48,cl:'wmf'})).join('')}</div><div class="wtn">${tgt?`오늘 밤 타깃은 <b>${esc(tgt)}</b>`:'오늘 밤은 아무도 안 고르기로 했다'}</div>`,pk.map((x,i)=>wtB(x.f,wtS(x.m),i%2)).join(''))})}
@@ -798,7 +799,7 @@ Object.keys(N.police||{}).forEach(a=>{const q=polRes(g,a,d);if(q&&q.m)cuts.push(
 const sv=Object.entries(N.doctor||{}).find(([a,t])=>t===tgt);
 if(r.saved&&sv)cuts.push({p:85,h:wtCut('wn',`${d}일차 밤 · 그때 의사가`,`<div class="wtrow">${wtFig(sv[0],{w:52,tag:'의사'})}${wtFig(sv[1],{w:52})}</div><div class="wtbig s">막아냈다!</div>`)});
 if(r.sold&&tgt)cuts.push({p:85,h:wtCut('wn',`${d}일차 밤 · 습격`,`<div class="wtrow">${wtFig(tgt,{w:58,tag:'군인'})}</div><div class="wtbig s">버텼다!</div>`)});
-if(r.kl)cuts.push({p:90,h:wtCut('wm',`${d+1}일차 아침`,`${wtLie(r.kl)}<div class="wtbig">밤사이 ${esc(r.kl)} 사망</div><div class="wtn">${esc(R(r.kl))}였다</div>`,LW(r.kl))})}
+if(r.kl)cuts.push({p:90,h:wtCut('wm',`${d+1}일차 아침`,`${wtLie(r.kl)}<div class="wtbig">밤사이 ${esc(r.kl)} 사망</div><div class="wtn">${esc(R(r.kl))}${iyeot(R(r.kl))}다</div>`,LW(r.kl))})}
 const won=stripE(g.winner||'')||'중간에 끝난 판';
 cuts.push({p:99,h:wtCut('wend','결말',`<div class="wtbig${won.includes('마피아')?' m':won.includes('시민')?' s':''}">${esc(won)}</div><div class="wtn">이번 판 마피아 팀</div><div class="wtrow">${mf.map(n=>wtFig(n,{w:50,tag:R(n),dead:g.alive&&!g.alive[n],cl:'wmf'})).join('')}</div>`)})}
 catch(e){console.error(e)}finally{Object.assign(D,bk)}
