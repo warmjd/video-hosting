@@ -373,7 +373,7 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
 <div id="hd"><div id="hdt"></div><button class="g" id="hdc" onclick="cpNotice()">카톡 공지</button></div>
 <div class="c" id="login" data-tab="game"></div>
 <div class="c" id="me" data-tab="game" style="display:none"></div>
-<div class="c gfz" id="gfz" data-tab="game" style="display:none"></div>
+<div class="c gfz" id="gfz" data-tab="" style="display:none"></div>
 <div class="c brfc" id="brf" data-tab="game" style="display:none"></div>
 <div class="c" id="clu" data-tab="game" style="display:none"></div>
 <div class="c" id="tres" data-tab="game" style="display:none"></div>
@@ -2133,7 +2133,7 @@ else if(st==='wait'||st==='nib'||st==='cast')h=`상태   ${st==='cast'?'연결 �
 else h=`상태   대기\n${gfTxM?'최근   '+esc(gfTxM):'최근   -'}\n\n<span class="k">새 항목 → 응답 오면 확인 → 꾹 눌러 저장</span>`;
 if(h!==gfTxL){gfTxL=h;el.innerHTML=h}}
 function gfRender(g){const el=$('gfz');if(!el)return;if(!gfCan(g)){if(el.classList.contains('fs')){el.classList.remove('fs');document.body.classList.remove('gffs');gfFit()}el.style.display='none';if(gfS.st!=='idle'){gfS={st:'idle'};gfHold=false}return}el.style.display='block';
-const gh=gfGh(g),busy=!!(g&&g.roles&&g.roles[me]&&g.alive[me]&&['vote','trial','night'].includes(g.phase)),tab=busy?'town':'game';if(el.dataset.tab!==tab){el.dataset.tab=tab;const an=tab==='game'?$('me'):$('gfpb');if(an&&an.parentNode)an.parentNode.insertBefore(el,an.nextSibling)}if(!gh&&gfSpot===2)gfSpot=0;
+const gh=gfGh(g),busy=!!(g&&g.roles&&g.roles[me]&&g.alive[me]&&['vote','trial','night'].includes(g.phase)),tab=busy?'town':'game';if(el.dataset.tab!==tab){el.dataset.tab=tab;const an=tab==='game'?$('ringc'):$('gfpb');if(an&&an.parentNode)an.parentNode.insertBefore(el,an.nextSibling)}if(!gh&&gfSpot===2)gfSpot=0;
 if(!el.dataset.b){el.dataset.b=1;el.innerHTML=`<div class="t" id="gfH"></div><div class="seg brseg" id="gfTb"></div><div id="gfF"><div class="gfsp" id="gfSps"></div><div class="gfcw"><canvas id="gfCv" width="680" height="420"></canvas></div><div class="gftx" id="gfTx"></div><button class="p gfb" id="gfB">낚싯대 던지기</button><div class="gfr" id="gfR"></div><div id="gfQ"></div></div><div id="gfP" class="brb"></div><div id="gfHud"><div id="gfHt"></div><div id="gfHq"></div><div id="gfHb"></div><div id="gfHr"></div><button id="gfAct">던지기</button></div>`;
 const cv=$('gfCv'),b=$('gfB'),tq=$('gfTx'),ga=$('gfAct'),dn=e=>{e.preventDefault();if(el.classList.contains('fs')&&gfT!=='f'&&e.currentTarget!==ga)return;if(gfS.st==='reel'){gfHold=true;ga.classList.add('dn');return}gfBtn()},up=()=>{gfHold=false;ga.classList.remove('dn')};
 ['selectstart','contextmenu','dragstart'].forEach(ev=>el.addEventListener(ev,e=>e.preventDefault()));[b,ga].forEach(z=>{z.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault();try{getSelection().removeAllRanges()}catch(x){}},{passive:false});z.addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault()},{passive:false});z.addEventListener('pointerdown',dn);z.addEventListener('pointerup',up);z.addEventListener('pointerleave',up);z.addEventListener('pointercancel',up);z.addEventListener('contextmenu',e=>e.preventDefault())});
