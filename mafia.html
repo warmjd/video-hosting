@@ -447,6 +447,10 @@ const POOLK=RK.filter(k=>!isM(k)),DEF_TM={v:12,t:3,n:9};
 const PRESET={mode:'custom',c:{mafia:3,jester:1,police:1,doctor:1},pool:['soldier','detective'],pk:1,tm:{v:12,t:3,n:9}};
 const CF=()=>{const c=D.cfg||PRESET;return{mode:c.mode||'custom',c:{...(c.c||{})},pool:[...(c.pool||[])].filter(k=>POOLK.includes(k)),pk:c.pk||0,clue:c.clue||0,mx:c.mx||0,tm:{...DEF_TM,...(c.tm||{})}}};
 const TL=(c,k)=>(((c.tm||{})[k])||DEF_TM[k])*HR;
+/* 슬로우 모드: 실제 하루 기준 · 저녁 9시 투표 마감 → 밤 12시 "밤이 되었습니다" → 아침 9시 아침 */
+const SLOWH={v:21,t:24,n:9};
+function slowAt(h,from){const n=from==null?NOW():from,K=9*36e5,d=new Date(n+K);d.setUTCHours(0,0,0,0);let t=d.getTime()-K+h*36e5;while(t<=n+20*6e4)t+=24*36e5;return t}
+const DLN=(c,k)=>(c.tm&&c.tm.slow)?slowAt(SLOWH[k]):NOW()+TL(c,k);
 function autoList(n,shf){const m=n>=10?3:n>=8?2:1,ma=Array(m).fill('mafia');if(n>=12)ma[0]='godfather';
 const fixed=[...ma,'police','doctor','jester',...(n>=10?['soldier','detective']:[]),...(n>=11?['jesus']:[])],pool=shf(['mayor','reporter','drunk','witness']);
 const rl=fixed.slice(0,n);while(rl.length<n)rl.push(pool.length?pool.shift():'citizen');return rl}
@@ -499,9 +503,9 @@ aw[n]={t,why,rl:r,st:{g:1,w:w1,wm:w1&&tr==='m'?1:0,wc:w1&&tr==='c'?1:0,wj:w1&&r=
 function fin(g,w){g.phase='end';g.winner=w;g.log.push(w);g.win=w.startsWith('🎉')?'c':w.startsWith('😈')?'m':'j';if(g.sid)g.aw=calcAwards(g)}
 function endVote(c,V){V=V||{};const a=al(c),vv={};a.forEach(v=>{if(V[v]&&c.alive[V[v]]&&V[v]!==v)vv[v]=V[v]});
 c.log.push('🗳️ '+c.day+'일차 투표 공개: '+(Object.keys(vv).map(v=>v+'→'+vv[v]).join(', ')||'투표 없음'));const x=defOf(c,V);
-if(x){c.def=x;c.df=c.df||{};c.df[c.day]=x;c.phase='trial';c.deadline=NOW()+TL(c,'t');c.log.push('⚖️ '+x+'님이 재판에 올랐습니다. 카톡방에서 최후 변론을 하고, 앱에서 처형 찬성/반대를 정하세요!')}
-else{c.log.push('⚖️ 동률이거나 투표가 없어 재판 대상이 없었습니다.');startNight(c)}}
-function startNight(c){c.def='';c.phase='night';c.deadline=NOW()+TL(c,'n');c.log.push('🌙 '+c.day+'일차 밤이 되었습니다. 마피아·의사·경찰이 움직이는 시간…')}
+if(x){c.def=x;c.df=c.df||{};c.df[c.day]=x;c.phase='trial';c.deadline=DLN(c,'t');c.log.push('⚖️ '+x+'님이 재판에 올랐습니다. 카톡방에서 최후 변론을 하고, 앱에서 처형 찬성/반대를 정하세요!')}
+else{c.log.push('⚖️ 동률이거나 투표가 없어 재판 대상이 없었습니다.');if(c.tm&&c.tm.slow){c.def='';c.phase='trial';c.deadline=DLN(c,'t');c.log.push('🕛 밤 12시에 밤이 시작돼요.')}else startNight(c)}}
+function startNight(c){c.def='';c.phase='night';c.deadline=DLN(c,'n');c.log.push('🌙 '+c.day+'일차 밤이 되었습니다. 마피아·의사·경찰이 움직이는 시간…')}
 function endTrial(c,F,V){F=F||{};V=V||{};const x=c.def,a=al(c);if(!x||!c.alive[x]){c.log.push('⚖️ 재판 대상이 없어 재판이 취소됐어요.');const w0=wc(c);if(w0)return fin(c,w0);return startNight(c)}let y=0,n=0;a.forEach(v=>{if(v!==x){if(F[v]==='y')y++;else if(F[v]==='n')n++}});
 const mv=a.find(v=>v!==x&&c.roles[v]==='mayor'&&F[v]),tie=y===n&&!!mv;c.log.push('⚖️ '+x+' 재판 · 찬성 '+y+' / 반대 '+n+(tie?' · 동률! 마을의 숨은 한 표가 결정했습니다':''));
 if(y>n||(tie&&F[mv]==='y')){die(c,x);c.ex=c.ex||{};c.ex[c.day]=x;if(isM(c.roles[x]))a.forEach(v=>{if(V[v]===x){ad(c,v,5);inc(c,'mv',v)}});c.log.push('⚖️ '+x+' 처형! '+(isM(c.roles[x])?'마피아였습니다 🔪':'마피아가 아니었습니다 😢'));if(c.roles[x]==='jester')return fin(c,'🤡 광대 '+x+' 단독 승리! 모두가 속았습니다.')}else c.log.push('🕊️ '+x+' 처형 부결! 찬성이 반대보다 많아야 처형돼요. 오늘은 살았습니다.');
@@ -516,12 +520,12 @@ if(tg&&tg===dp){ad(g,dk,10);inc(g,'sv',dk);{g.svd=g.svd||{};g.svk=g.svk||{};g.sv
 else if(tg&&g.roles[tg]==='soldier'&&!(g.rev||[]).includes(tg)){g.rev=(g.rev||[]).concat([tg]);ad(g,tg,5);inc(g,'sb',tg);g.log.push('🪖 '+g.day+'일차 밤, 마피아의 습격! '+tg+'님은 군인이었습니다. 방패로 버텨냈어요! 아무도 죽지 않았어요.')}
 else if(tg){die(g,tg);g.kl=g.kl||{};g.kl[g.day]=tg;g.log.push('💀 '+g.day+'일차 밤, '+tg+' 사망했습니다.')}
 else g.log.push('🌙 '+g.day+'일차 밤은 평화로웠습니다. 아무도 죽지 않았어요.');
-const w=wc(g);if(w)return fin(g,w);g.day++;g.phase='vote';g.deadline=NOW()+TL(g,'v');
+const w=wc(g);if(w)return fin(g,w);g.day++;g.phase='vote';g.deadline=DLN(g,'v');
 Object.keys(g.rise||{}).forEach(x=>{if(g.rise[x]<=g.day){g.alive[x]=true;delete g.rise[x];if(g.dd)delete g.dd[x];g.rev=(g.rev||[]).concat([x]);ad(g,x,10);inc(g,'rs',x);g.log.push('✝️ '+x+'님이 부활하셨습니다! 예수님이었습니다. 3일 만에 다시 살아났어요!')}});
 clueDay(g);g.log.push('☀️ '+g.day+'일차 낮이 밝았습니다. 처형할 사람에게 투표하세요!')}
 function step(c){const V=D.votes[c.day],F=D.fv[c.day],N=D.night[c.day];if(c.phase==='vote')endVote(c,V);else if(c.phase==='trial')endTrial(c,F,V);else if(c.phase==='night')endNight(c,N)}
 function need(g){if(!g||!g.roles||!['vote','trial','night'].includes(g.phase))return false;
-const a=al(g).filter(v=>g.roles[v]);if(!a.length)return false;if(g.deadline&&NOW()>=g.deadline)return true;
+const a=al(g).filter(v=>g.roles[v]);if(!a.length)return false;if(g.deadline&&NOW()>=g.deadline)return true;if(g.tm&&g.tm.slow)return false;
 if(g.phase==='vote'){const V=D.votes[g.day]||{};return a.every(v=>V[v]&&g.alive[V[v]]&&V[v]!==v)}
 if(g.phase==='trial'){if(!g.def||!g.alive[g.def])return true;const F=D.fv[g.day]||{};return a.filter(v=>v!==g.def).every(v=>F[v]==='y'||F[v]==='n')}
 // 밤: "살아있는" 마피아만 확인 (죽은 마피아·이미 죽은 대상은 무시)
@@ -590,7 +594,7 @@ set(ref(db,path),t)};
 window.startG=async(auto)=>{const ns=Object.keys(D.entries||{}).filter(n=>D.users[n]),n=ns.length,cf=CF(),ck=cfgCheck(cf,n);if(!n)return alert('신청자가 없어요');if(ck.err)return alert('시작할 수 없어요: '+ck.err);
 if(!auto&&G()&&!['lobby','end'].includes(G().phase)&&!confirm('진행 중인 게임을 지우고 새로 시작할까요?'))return;if(!auto&&!confirm('이 구성으로 시작할까요?\n'+n+'명 · '+ck.txt))return;try{await recordPlay(ns)}catch(e){console.error(e)}
 const {roles,alive,ms,wh}=makeRoles(ns,sh,cf),m=Object.values(roles).filter(isM).length,setup=cf.mode==='auto'?'🤖 자동 구성 · 마피아 '+m+'명':ck.txt;
-await set(ref(db,ROOT+'/votes'),null);await set(ref(db,ROOT+'/night'),null);await set(ref(db,ROOT+'/ghost'),null);await set(ref(db,ROOT+'/fvotes'),null);for(const k of ['board','why'])try{await set(ref(db,ROOT+'/'+k),null)}catch(e){console.error(e)}await set(ref(db,ROOT+'/game'),{phase:'vote',day:1,seq:0,def:'',deadline:NOW()+cf.tm.v*HR,tm:cf.tm,setup,roles,alive,ms,...(cf.clue?clueInit(roles,alive,cf.clue):{}),wh,sid:NOW(),winner:'',log:['🌅 게임 시작! '+n+'명 참가 · '+setup+' · 모두에게 직업이 배정됐어요','☀️ 1일차 낮이 시작됐어요. 카톡방에서 의심을 나누고 투표하세요. 모두 투표하면 바로 최후 변론으로 넘어가요!']})};
+await set(ref(db,ROOT+'/votes'),null);await set(ref(db,ROOT+'/night'),null);await set(ref(db,ROOT+'/ghost'),null);await set(ref(db,ROOT+'/fvotes'),null);for(const k of ['board','why'])try{await set(ref(db,ROOT+'/'+k),null)}catch(e){console.error(e)}await set(ref(db,ROOT+'/game'),{phase:'vote',day:1,seq:0,def:'',deadline:cf.tm.slow?slowAt(SLOWH.v):NOW()+cf.tm.v*HR,tm:cf.tm,setup,roles,alive,ms,...(cf.clue?clueInit(roles,alive,cf.clue):{}),wh,sid:NOW(),winner:'',log:['🌅 게임 시작! '+n+'명 참가 · '+setup+' · 모두에게 직업이 배정됐어요','☀️ 1일차 낮이 시작됐어요. 카톡방에서 의심을 나누고 투표하세요. 모두 투표하면 바로 최후 변론으로 넘어가요!']})};
 window.closeNow=async()=>{if(!confirm('지금 이 단계를 바로 넘길까요? (비상용)'))return;await runTransaction(ref(db,ROOT+'/game'),c=>{if(!c||!c.roles||!['vote','trial','night'].includes(c.phase))return;step(c);c.seq=(c.seq||0)+1;return c})};
 window.openNext=async()=>{if(!confirm('다음 판 참가 신청을 지금 열까요?\n이번 판 달란트는 모두 정산되고 기록은 정리돼요.'))return;await resetG(true)};
 window.resetG=async(auto)=>{if(!auto&&!confirm('한 판 더 하시겠어요? 이전 판의 투표·역할·기록과 참가 신청이 모두 지워지고, 참가 신청을 새로 받아요. (달란트와 구매 내역은 유지돼요)'))return;const g0=G();if(g0&&g0.roles&&!(D.archIdx||{})['g'+g0.sid])await archGame(g0,g0.phase==='end'?'end':'stop');if(g0&&g0.phase==='end'&&g0.aw)for(const k of Object.keys(g0.aw))await claim(k,g0);if(g0&&g0.roles)await set(ref(db,ROOT+'/last'),Object.keys(g0.roles));for(const k of ['votes','night','ghost','fvotes','entries','optout','lw','qa','pin','news','board','why','hello','lobbyDl','lobbyMsg','cpub','dfs','glc','gfon','mch','spc','gpw'])try{await set(ref(db,ROOT+'/'+k),null)}catch(e){console.error(e)}await set(ref(db,ROOT+'/game'),{phase:'lobby'});try{await set(ref(db,ROOT+'/endAt'),null)}catch(e){console.error(e)}D.entries={};D.optout={};await autoJoin()};
@@ -603,6 +607,8 @@ window.cfgPk=d=>saveCfg(c=>{c.mode='custom';c.pk=Math.max(0,Math.min(c.pool.leng
 window.cfgClue=async v=>{const c=CF();c.clue=v;await set(ref(db,ROOT+'/cfg'),c);toast(inGame()?'다음 판부터 적용돼요':'적용했어요')};
 window.cfgMx=d=>saveCfg(c=>{c.mx=Math.max(4,Math.min(20,(c.mx||MAXP0)+d))});
 window.cfgTm=(k,d)=>saveCfg(c=>{c.tm[k]=Math.max(1,Math.min(48,c.tm[k]+d))});
+window.cfgSlow=v=>saveCfg(c=>{c.tm=c.tm||{...DEF_TM};c.tm.slow=v?1:0});
+window.gameSlow=async v=>{if(!confirm(v?'지금 판을 슬로우 모드로 바꿀까요?\n저녁 9시 투표 마감 · 밤 12시 밤 · 아침 9시 아침, 일찍 넘어가지 않아요.':'지금 판을 스피드 모드로 바꿀까요?\n설정된 시간 단위로 돌아가고, 다 하면 바로 넘어가요.'))return;await runTransaction(ref(db,ROOT+'/game'),c=>{if(!c||!['vote','trial','night'].includes(c.phase))return;c.tm={...DEF_TM,...(c.tm||{}),slow:v?1:0};const k=c.phase==='vote'?'v':c.phase==='trial'?'t':'n';c.deadline=DLN(c,k);c.log=c.log||[];c.log.push(v?'🐢 운영자가 슬로우 모드로 바꿨어요 · 저녁 9시 투표 마감, 밤 12시에 밤이 와요':'⚡ 운영자가 스피드 모드로 바꿨어요');return c});toast(v?'슬로우 모드로 바꿨어요':'스피드 모드로 바꿨어요')};
 window.cfgMode=m=>saveCfg(c=>{if(m==='preset'){const P=JSON.parse(JSON.stringify(PRESET));Object.keys(P).forEach(k=>c[k]=P[k])}else c.mode=m});
 window.extendT=async h=>{await runTransaction(ref(db,ROOT+'/game'),c=>{if(!c||!['vote','trial','night'].includes(c.phase))return;c.deadline=Math.max(c.deadline||0,NOW())+h*HR;c.log=c.log||[];c.log.push('⏰ 운영자가 이번 단계 제한시간을 '+h+'시간 늘렸어요.');return c})};
 window.kick=async n=>{if(!confirm(n+'님을 퇴장(사망) 처리할까요?\n되돌릴 수 없어요. 마피아인지 아닌지만 공개돼요.'))return;
@@ -625,9 +631,9 @@ if(cf.mode==='custom'){h+=`<div class="sm" style="margin-top:6px">고정 직업 
 h+=`<div class="sm" style="margin-top:8px">🎲 랜덤 후보 · 눌러서 넣기/빼기 (이 중에서 아래 개수만큼 무작위)</div><div class="g2">${POOLK.map(k=>btn(RN[k],ed?`cfgPool('${k}')`:'',cf.pool.includes(k),'g')).join('')}</div>`+cnt('🎲 랜덤으로 넣을 개수',cf.pk,'cfgPk(-1)','cfgPk(1)')}
 else h+=`<div class="q" style="font-size:.78rem;margin-top:6px">자동: 8~9명 마피아 2, 10명↑ 마피아 3 · 경찰·의사·광대 · 10명↑ 군인·탐정 · 11명↑ 예수님 · 12명↑ 갓파더 · 남는 자리는 이장/기자/술꾼/목격자 → 백수</div>`;
 h+=`<div class="sm" style="margin-top:8px">단서 카드 퍼즐 (실험 모드 · 카톡 없이 추리)</div><div class="g2">${[[0,'끄기'],[1,'단서 적게'],[2,'보통'],[3,'단서 많이']].map(([v,l])=>btn(l,`cfgClue(${v})`,(cf.clue||0)===v,'g')).join('')}</div>${ed?'':'<div class="sm" style="margin:4px 2px 0">게임 중에도 바꿀 수 있어요 · 다음 판부터 적용</div>'}${cf.clue?'<div class="sm" style="margin:4px 2px 0">매일 아침 각자 단서 카드 1장 · 공개/숨김 선택 · 마피아는 한 판에 1번 가짜 단서 가능</div>':''}`;
-h+=`<div class="sm" style="margin-top:8px">⏳ 제한시간 (시간 단위)</div>`+cnt('☀️ 낮 투표',cf.tm.v,"cfgTm('v',-1)","cfgTm('v',1)")+cnt('⚖️ 최후 변론',cf.tm.t,"cfgTm('t',-1)","cfgTm('t',1)")+cnt('🌙 밤',cf.tm.n,"cfgTm('n',-1)","cfgTm('n',1)");
+h+=`<div class="sm" style="margin-top:8px">⏳ 진행 속도</div><div class="g2" style="margin:4px 0">${btn('스피드 (시간 단위)',ed?"cfgSlow(0)":'',!cf.tm.slow,'')}${btn('슬로우 (실제 하루)',ed?"cfgSlow(1)":'',!!cf.tm.slow,'')}</div>`+(cf.tm.slow?`<div class="q" style="font-size:.8rem">하루에 한 바퀴 · 저녁 9시 투표 마감 → 최후 변론 → <b>밤 12시 "밤이 되었습니다"</b> → 아침 9시 아침<br>다 투표해도 일찍 넘어가지 않아요 (모두 바빠도 하루씩 차분히)</div>`:`<div class="sm" style="margin-top:8px">⏳ 제한시간 (시간 단위) · 모두 끝내면 바로 넘어가요</div>`+cnt('☀️ 낮 투표',cf.tm.v,"cfgTm('v',-1)","cfgTm('v',1)")+cnt('⚖️ 최후 변론',cf.tm.t,"cfgTm('t',-1)","cfgTm('t',1)")+cnt('🌙 밤',cf.tm.n,"cfgTm('n',-1)","cfgTm('n',1)"));
 h+=`<div class="q" style="margin-top:6px;font-size:.8rem;background:rgba(255,255,255,.06);border-radius:8px;padding:8px">신청 ${n}명 → ${ck.txt}\n${ck.err?`<span style="color:#ff8787">⚠️ ${ck.err}</span>`:'<span style="color:#69db7c">✅ 이 구성으로 시작할 수 있어요</span>'}</div>`;return h}
-function progUI(g){if(!g||!g.roles||!['vote','trial','night'].includes(g.phase))return'';const a=al(g),d=g.day;let h=`<div class="t" style="margin-top:14px">📡 진행 상황 · 왜 안 넘어가지?</div>`;
+function progUI(g){if(!g||!g.roles||!['vote','trial','night'].includes(g.phase))return'';const a=al(g),d=g.day,sl=!!(g.tm&&g.tm.slow);let h=`<div class="t" style="margin-top:14px">📡 진행 상황 · 왜 안 넘어가지?</div><div class="q" style="display:flex;align-items:center;gap:8px;justify-content:space-between"><span>지금 판: <b>${sl?'슬로우 (실제 하루 · 밤 12시에 밤)':'스피드 (시간 단위)'}</b></span>${btn(sl?'스피드로':'슬로우로',`gameSlow(${sl?0:1})`,0,'g')}</div>`;
 if(g.phase==='vote'){const V=D.votes[d]||{},w=a.filter(v=>!(V[v]&&g.alive[V[v]]&&V[v]!==v));h+=`<div class="q">아직 투표 안 한 사람 (${w.length}명): ${w.join(', ')||'없음 → 곧 넘어가요'}</div>`}
 else if(g.phase==='trial'){const F=D.fv[d]||{},w=a.filter(v=>v!==g.def&&!(F[v]==='y'||F[v]==='n'));h+=`<div class="q">아직 찬반 안 정한 사람 (${w.length}명): ${w.join(', ')||'없음 → 곧 넘어가요'}</div>`}
 else{const N=D.night[d]||{},ms=a.filter(v=>isM(g.roles[v])),mp=ms.map(v=>(N.mafia||{})[v]),mDone=!ms.length||(mp.every(Boolean)&&new Set(mp.filter(t=>t!=='-')).size<=1),w=a.filter(v=>{const r=g.roles[v];return(r==='doctor'&&!(N.doctor||{})[v])||(r==='police'&&!(N.police||{})[v])||(r==='detective'&&!(N.detective||{})[v])});
