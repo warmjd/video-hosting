@@ -1954,7 +1954,7 @@ x.textAlign='center';x.fillStyle='rgba(255,255,255,.8)';x.font='bold 11px sans-s
 let gfTm=0;
 window.gfBtn=()=>{const g=G();if(!gfCan(g))return;const st=gfS.st;
 if(st==='idle'||st==='done'||st==='got'){if(st==='got')return;const sp=gfSpot;if(sp===2&&!gfGh(g))return toast('망각의 소는 유령만 갈 수 있어요 (게임 중 죽으면 열려요)');if(gfDex(me)<GFOPEN[sp])return toast(GF.SPOT[sp]+'은(는) 저승 도감 '+GFOPEN[sp]+'종부터 열려요');clearTimeout(gfTm);const bw=sp===3?bthOn():null;gfS={st:'cast',t0:performance.now()/1000,bx:150+Math.random()*90,sp,bw:bw?bw.id:null};gfMsg='';gfSfx('cast');gfOn('wait');
-setTimeout(()=>{if(gfS.st!=='cast')return;gfSfx('splash');gfS.st='wait';gfUI();const n=Math.random()<.55?(1+(Math.random()*2|0)):0;let tt=gfS.bw!=null?700+Math.random()*1300:1600+Math.random()*(sp?4200:3200);for(let i=0;i<n;i++){const at=600+Math.random()*(tt-900);setTimeout(()=>{if(gfS.st!=='wait')return;gfS.st='nib';setTimeout(()=>{if(gfS.st==='nib')gfS.st='wait'},380)},at)}
+setTimeout(()=>{if(gfS.st!=='cast')return;gfS.st='wait';gfUI();const n=Math.random()<.55?(1+(Math.random()*2|0)):0;let tt=gfS.bw!=null?700+Math.random()*1300:1600+Math.random()*(sp?4200:3200);for(let i=0;i<n;i++){const at=600+Math.random()*(tt-900);setTimeout(()=>{if(gfS.st!=='wait')return;gfS.st='nib';setTimeout(()=>{if(gfS.st==='nib')gfS.st='wait'},380)},at)}
 gfTm=setTimeout(()=>{if(gfS.st!=='wait'&&gfS.st!=='nib')return;const f=gfPick(sp);gfS.st='bite';gfS.f=f.id;gfS.bt=performance.now()/1000;gfSfx('bite');gfUI();gfOn('bite');try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
 gfTm=setTimeout(()=>{if(gfS.st==='bite')gfLose('늦었어요! 찌가 다시 떠올랐어요','late')},Math.max(650,1150-80*f.rar))},tt)},600);gfUI();return}
 if(st==='nib'||st==='wait'){clearTimeout(gfTm);gfLose(st==='nib'?'너무 빨랐어요. 살짝 건드린 거였어요':'아직 입질이 없어요',st==='nib'?'nib':'early');return}
@@ -3136,7 +3136,7 @@ try{Snd.setTrack(want)}catch(e){}}
 setInterval(gfBgmTick,800);document.addEventListener('visibilitychange',gfBgmTick);
 const sndUpd=()=>{const b=$('sndb');if(b){b.textContent=SND_ON?'효과음 켬':'효과음 끔';b.classList.toggle('mut',!SND_ON)}};
 window.sndToggle=()=>{SND_ON=!SND_ON;localStorage.setItem('m1_snd',SND_ON?'1':'0');if(SND_ON){Snd.init();Snd.resume();Snd.setMute(false);bgmPick()}else if(Snd.ready)Snd.setMute(true);sndUpd()};
-document.addEventListener('pointerdown',e=>{if(!SND_ON)return;const first=!Snd.ready;Snd.init();Snd.resume();if(first)Snd.setMute(false);bgmPick();const b=e.target.closest&&e.target.closest('button');if(b&&!first)Snd.sfx('tap')},{passive:true});
+document.addEventListener('pointerdown',e=>{if(!SND_ON)return;const first=!Snd.ready;Snd.init();Snd.resume();if(first)Snd.setMute(false);bgmPick();const b=e.target.closest&&e.target.closest('button');if(b&&!first&&b.id!=='gfB'&&b.id!=='gfAct')Snd.sfx('tap')},{passive:true});
 // ===== 프로필·업적·랭킹 =====
 const pfOf=n=>(D.profiles||{})[n]||{};
 const spentOf=own=>Object.keys(own||{}).reduce((s,id)=>s+((ITEM[id]||{}).p||0),0);
