@@ -1817,7 +1817,7 @@ const XMAS_RAW=[
 [0,0,['벙어리장갑붕어','round','#e85a5a',5,18,'지느러미가 장갑처럼 뭉툭하고 따뜻하다.',{pc:'#ffffff'}]],
 [0,1,['성탄양말메기','cat','#d84848',5,30,'수염에 작은 방울이 달려 있다.',{pc:'#f4f4f4'}]],
 [0,2,['촛불피라미','tiny','#ffe8a0',0,9,'꼬리 끝이 촛불처럼 흔들리며 빛난다.',{pc:'#ffb040'}]],
-[0,4,['동방박사잉어','fancy','#e8c060',2,70,'먼 곳에서 별 하나만 보고 헤엄쳐 왔다.',{pc:'#fff0b0',fin:'#b07ad8'}]],
+[0,4,['황금별잉어','fancy','#e8c060',2,70,'먼 곳에서 별 하나만 보고 헤엄쳐 왔다.',{pc:'#fff0b0',fin:'#b07ad8'}]],
 [1,0,['고드름학공치','needle','#d8ecff',0,28,'얼음 기둥처럼 길고 투명하다.']],
 [1,1,['털모자복어','puff','#f0f0f0',5,16,'부풀면 털모자를 쓴 것 같다.',{pc:'#e85a5a'}]],
 [1,2,['캐롤해마','seahorse','#7ad08a',2,13,'헤엄칠 때 종소리 같은 소리가 난다.',{pc:'#ffd860'}]],
@@ -1829,12 +1829,12 @@ const spotOfZ=zi=>zi<2?0:zi<4?1:2;
 RAW.forEach((z,zi)=>z.forEach((r,i)=>add(r,RAR_OF(i),zi,spotOfZ(zi))));
 RAW2.forEach((z,zi)=>z.forEach((r,i)=>add(r,RAR_OF(i),zi,spotOfZ(zi))));
 GHOST_RAW.forEach(r=>add(r,5,4,2));BETH_RAW.forEach(([rr,r])=>add(r,rr,5,3));XMAS_RAW.forEach(([sp,rr,r])=>{add(r,rr,6,sp);L[L.length-1].ev='dec'});
-[[0,0,['양떼송사리','tiny','#f4f0e8',0,5,'작은 무리가 목자를 따라가듯 줄지어 헤엄친다.',{pc:'#ffffff'}]],
-[0,1,['구유붕어','round','#c8a060',2,22,'마른 풀 냄새가 나는 따뜻한 붕어.',{pc:'#f0d8a0'}]],
+[[0,0,['눈사람송사리','tiny','#f4f0e8',0,5,'동글동글한 몸 두 개가 붙은 눈사람 모양.',{pc:'#ffffff'}]],
+[0,1,['장작불붕어','round','#c8a060',2,22,'장작불 옆에 모여 몸을 녹이는 따뜻한 붕어.',{pc:'#f0d8a0'}]],
 [0,2,['선물상자복어','puff','#40a060',5,18,'부풀면 리본 묶인 선물상자 모양이 된다.',{pc:'#e03131'}]],
 [1,3,['종소리방어','long','#4870c0',0,80,'꼬리를 칠 때마다 은은한 종소리가 퍼진다.',{pc:'#ffd43b'}]],
-[1,3,['천사합창해마','seahorse','#f8f4ff',2,28,'여럿이 모이면 화음처럼 지느러미를 떤다.',{pc:'#ffe8a0',fin:'#d0e8ff'}]]].forEach(([sp,rr,r])=>{add(r,rr,6,sp);L[L.length-1].ev='xw'});
-add(['베들레헴의 별빛','fancy','#fff3bf',2,77,'성탄 밤에만 강 위로 내려오는 별. 모든 길을 비춘다.',{pc:'#ffffff',fin:'#ffd43b'}],5,6,1);L[L.length-1].ev='xn';
+[1,3,['눈꽃합창해마','seahorse','#f8f4ff',2,28,'여럿이 모이면 화음처럼 지느러미를 떤다.',{pc:'#ffe8a0',fin:'#d0e8ff'}]]].forEach(([sp,rr,r])=>{add(r,rr,6,sp);L[L.length-1].ev='xw'});
+add(['한겨울 별빛','fancy','#fff3bf',2,77,'크리스마스 밤에만 강 위로 내려오는 별.',{pc:'#ffffff',fin:'#ffd43b'}],5,6,1);L[L.length-1].ev='xn';
 const C={};
 function toCanvas(b,sc){const c=document.createElement('canvas');c.width=b.w*sc;c.height=b.h*sc;const x=c.getContext('2d'),t=document.createElement('canvas');t.width=b.w;t.height=b.h;t.getContext('2d').putImageData(new ImageData(b.d,b.w,b.h),0,0);x.imageSmoothingEnabled=false;x.drawImage(t,0,0,c.width,c.height);return c}
 function shinyBuf(b){const o=Buf(b.w,b.h);for(let i=0;i<b.d.length;i+=4){if(!b.d[i+3])continue;const c=lighten(hueShift([b.d[i],b.d[i+1],b.d[i+2]],165),.12);o.d[i]=c[0];o.d[i+1]=c[1];o.d[i+2]=c[2];o.d[i+3]=b.d[i+3]}return o}
@@ -2918,7 +2918,7 @@ GFBOB.push(['b_wisp','도깨비불 찌',0,1,[".cc.","cwWc","cWWc",".cc.","..c."]
 const GFTP=[40,80,150,300,500],GFTN=['레어','에픽','유니크','레전더리','미스틱'],GFTC=['#4a90ff','#9a5cff','#f0a020','#2ec27e','#ff4f8b'];
 GFROD.forEach(r=>SHOP.push(I('f'+r[0],'rod',r[1],GFTP[r[3]],{col:r[4],fx:r[5],tier:r[3]})));
 GFBOB.forEach(r=>SHOP.push(I('f'+r[0],'bob',r[1],GFTP[r[3]],{rows:r[4],pal:r[5],fx:r[6],tier:r[3]})));
-SHOP.push(I('x_crown','hat','성탄의 별 왕관',0,{rows:{0:'.......YY.......',1:'...y..YYYY..y...',2:'...yy..YY..yy...',3:'...yyyyrryyyy...',4:'...yyyyyyyyyy...'},pal:{Y:'#fff3bf',y:'#fab005',r:'#e03131'}}),
+SHOP.push(I('x_crown','hat','별 왕관',0,{rows:{0:'.......YY.......',1:'...y..YYYY..y...',2:'...yy..YY..yy...',3:'...yyyyrryyyy...',4:'...yyyyyyyyyy...'},pal:{Y:'#fff3bf',y:'#fab005',r:'#e03131'}}),
 I('x_gift','pet','선물상자',0,{rows:['..r.r...','...r....','gggrggg.','gGgrgGg.','gggrggg.','gggrggg.'],pal:{g:'#2f9e44',G:'#69db7c',r:'#e03131'},w:8}),
 I('x_fairy','pet','트리 요정',0,{rows:['...y....','..ggg...','w.ggg.w.','wgrgggw.','.ggggg..','...b....'],pal:{y:'#ffd43b',g:'#2b8a3e',r:'#ff6b6b',w:'#d0ebff',b:'#8b5a2b'},w:8}),
 I('x_tree','foot','반짝이 트리',0,{rows:['.g............g.','ggg..........ggg','gyg..........grg','ggg..........ggg','.b............b.'],pal:{g:'#2f9e44',y:'#ffd43b',r:'#ff6b6b',b:'#8b5a2b'}}),
@@ -3302,7 +3302,7 @@ ACH.push(['a_g5','🐟 첫 손맛','저승에서 첫 물고기',(s,p)=>((p.gst||
 ACH.push(['a_g1','🎣 저승 낚시꾼','저승 도감 20종',(s,p)=>(p.gdx||0)>=20],['a_g2','👻 저승 강태공','저승 도감 80종',(s,p)=>(p.gdx||0)>=80],['a_g3','💀 삼도천의 주인','저승 도감 180종',(s,p)=>(p.gdx||0)>=180],['a_g4','✨ 저승 반짝이','반짝 물고기 3종',(s,p)=>(p.gsx||0)>=3]);
 ACH.push(['a_u2','🚩 연합 원정대','마을 깃발 2개 모으기 (다른 마을 판 끝까지 하기)',(s,p)=>flagN(p)>=2],['a_u4','🏰 연합의 수호자','마을 깃발 4개 모으기',(s,p)=>flagN(p)>=4]);
 Object.keys(GFH).forEach(k=>ACH.push(['a_'+k,'🔮 '+GFH[k][0],GFH[k][1],(s,p)=>!!((p.ght||{})[k]),1]));
-ACH.push(['x_sn','🌙 고요한 밤','12월 24일 자정 무렵 낚시하기',(s,p)=>!!(p.xmt||{}).sn,1],['x_mg','⭐ 동방박사','동방박사잉어 · 촛불피라미 · 베들레헴의 별빛 모두 낚기',(s,p)=>!!(p.xmt||{}).mg,1],['x_sh','🐑 양치기의 눈','성탄 주간 한 판에서 마피아에게 2번 이상 투표',(s,p)=>!!(p.xmt||{}).sh,1],['x_rd','🦌 루돌프','성탄 주간에 술꾼으로 끝까지 살아남기',(s,p)=>!!(p.xmt||{}).rd,1],['x_nw','📯 기쁜 소식','성탄 주간에 기자로 속보 발행하기',(s,p)=>!!(p.xmt||{}).nw,1],['x_pn','🕯️ 평화의 밤','성탄 주간 한 판에서 아무도 죽지 않은 밤 2번',(s,p)=>!!(p.xmt||{}).pn,1]);
+ACH.push(['x_sn','🌙 한밤의 낚시꾼','12월 24일 자정 무렵 낚시하기',(s,p)=>!!(p.xmt||{}).sn,1],['x_mg','⭐ 별 세 개','황금별잉어 · 촛불피라미 · 한겨울 별빛 모두 낚기',(s,p)=>!!(p.xmt||{}).mg,1],['x_sh','🦅 매의 눈','성탄 주간 한 판에서 마피아에게 2번 이상 투표',(s,p)=>!!(p.xmt||{}).sh,1],['x_rd','🦌 루돌프','성탄 주간에 술꾼으로 끝까지 살아남기',(s,p)=>!!(p.xmt||{}).rd,1],['x_nw','📯 특종 기자','성탄 주간에 기자로 속보 발행하기',(s,p)=>!!(p.xmt||{}).nw,1],['x_pn','🕯️ 조용한 마을','성탄 주간 한 판에서 아무도 죽지 않은 밤 2번',(s,p)=>!!(p.xmt||{}).pn,1]);
 const ACHM=Object.fromEntries(ACH.map(a=>[a[0],a]));
 const achOK=(n,id)=>{const a=ACHM[id],p=pfOf(n);return!!a&&!!a[3](p.st||{},p)};
 const RANKT=[['r_pop','👑 연합 패셔니스타','인기도 1위','crown',n=>pfOf(n).pop||0],['r_rich','💰 달란트 재벌','번 달란트 누적 1위','bag',earned],['r_win','🏆 승리의 아이콘','최다 승리 1위','trophy',n=>stOf(n).w||0],['r_play','🎮 마을 터줏대감','최다 출전 1위','pad',n=>stOf(n).g||0],['r_maf','🌑 밤의 지배자','마피아 팀 승리 1위','moonb',n=>stOf(n).wm||0],['r_lord','🏰 연합 대표','연합 성에 가장 많이 투자한 대표','castle',n=>0],['r_gdex','📚 저승 박물관장','저승 전체 도감 1위','star',n=>gfDex(n)],['r_gsh','✨ 반짝의 주인','반짝 물고기 종 수 1위','star',n=>gfShN(n)],['r_gbig','🐋 전설의 월척꾼','보통 크기 대비 가장 큰 물고기 1위','star',n=>gfBigSc(n)],['r_gf','🎣 저승의 강태공','저승 나루터 오픈 시즌 1위 (오픈 후 잡은 종 수)','star',n=>gfS1D(n)],['r_season','🌟 지난 시즌 챔피언','지난 시즌 점수 1위','star',n=>sScore(n,SN()-1)]];
@@ -4454,7 +4454,7 @@ $('rms').innerHTML=`<div class="t" style="margin-bottom:8px">서충원 트롤 �
 const lgc=x=>/^(🎉|😈|🤡 광대)/.test(x)?'wn':/^(💀|🚪)/.test(x)?'k':/^(🛡️|🪖|✝️)/.test(x)?'s':/^⚖️/.test(x)?'j':/^🌙/.test(x)?'n':/^(☀️|🌅)/.test(x)?'dy':'';
 let lgAll=false;
 /* ===== 🎄 성탄 마을 이벤트 (12월) ===== */
-const XM_GOAL=400,XM_CAP={v:1,t:1,n:1,a:1,f:2,s:1},XM_KN={v:'투표',t:'재판 참여',n:'밤 행동',a:'대림절 달력',f:'낚시',s:'비밀 산타 쪽지'};
+const XM_GOAL=400,XM_CAP={v:1,t:1,n:1,a:1,f:2,s:1},XM_KN={v:'투표',t:'재판 참여',n:'밤 행동',a:'선물 달력',f:'낚시',s:'비밀 산타 쪽지'};
 const XM_ADV={7:['x_gift','선물상자 펫'],14:['x_green','이름색 성탄 초록'],21:['x_tree','발밑 반짝이 트리'],24:['x_gold','이름색 성탄 금빛']};
 const xmAdvT=d=>d===25?30:5+(d%5===0?10:0)+(d===12||d===18?5:0);
 let xmTab='adv',xmNote=null,xmGift=0,xmBusy=0;
@@ -4466,10 +4466,10 @@ const xmStage=()=>Math.min(10,Math.floor(xmTotal()*10/XM_GOAL));
 async function xStar(k){if(!me||!xmMon()||!XM_CAP[k])return;const dk=kday();try{await runTransaction(ref(db,DBB+'/xm/st/'+me+'/'+dk+'/'+k),c=>{c=c||0;if(c>=XM_CAP[k])return;return c+1})}catch(e){}}
 async function xmTitle(k){if(!me)return;const p=pfOf(me);if((p.xmt||{})[k])return;try{await runTransaction(ref(db,DBB+'/profiles/'+me),c=>{c=c||{t:0,own:{},eq:{}};c.xmt=c.xmt||{};if(c.xmt[k])return;c.xmt[k]=1;return c});const a=ACHM['x_'+k];if(a)setTimeout(()=>alert('🔮 숨은 칭호 발견!\n'+a[1]+'\n'+a[2]),300)}catch(e){}}
 async function xmGive(id,t){await runTransaction(ref(db,DBB+'/profiles/'+me),c=>{c=c||{t:0,own:{},eq:{}};if(c.earn==null)c.earn=(c.t||0)+spentOf(c.own);if(t){c.t=(c.t||0)+t;c.earn+=t}if(id){c.own=c.own||{};c.own[id]=1}return c})}
-function xmFish(f){if(!xmMon()||!f)return;xStar('f');const x=xmNow();if((x.d===24&&x.h>=23)||(x.d===25&&x.h<1))xmTitle('sn');const own=gfMe().c||{},has=nm=>{const q=GF.L.find(z=>z.n===nm||z.name===nm);return q&&(own[q.id]||q.id===f.id)};if(has('동방박사잉어')&&has('촛불피라미')&&has('베들레헴의 별빛'))xmTitle('mg')}
+function xmFish(f){if(!xmMon()||!f)return;xStar('f');const x=xmNow();if((x.d===24&&x.h>=23)||(x.d===25&&x.h<1))xmTitle('sn');const own=gfMe().c||{},has=nm=>{const q=GF.L.find(z=>z.n===nm||z.name===nm);return q&&(own[q.id]||q.id===f.id)};if(has('황금별잉어')&&has('촛불피라미')&&has('한겨울 별빛'))xmTitle('mg')}
 window.xmT=t=>{xmTab=t;render()};
 window.xmAdv=async d=>{const x=xmNow();if(!me||xmBusy||d!==x.d||x.m!==11||d>25||xmAdvMine()[d])return;xmBusy=1;try{const r=await runTransaction(ref(db,DBB+'/xm/adv/'+me+'/'+d),c=>c?undefined:NOW());if(!r.committed){xmBusy=0;return}
-const n=Object.keys(xmAdvMine()).length+1;let id=(XM_ADV[d]||[])[0]||'',msg=`${d}일 칸을 열었어요!\n+${xmAdvT(d)} 달란트`;if(d===25){if(n>=20){id='x_crown';msg+='\n🌟 20칸 이상 모아서 "성탄의 별 왕관"을 받았어요!'}else msg+=`\n(${n}칸 · 별 왕관은 20칸부터였어요)`}else if(id)msg+='\n🎁 '+XM_ADV[d][1];
+const n=Object.keys(xmAdvMine()).length+1;let id=(XM_ADV[d]||[])[0]||'',msg=`${d}일 칸을 열었어요!\n+${xmAdvT(d)} 달란트`;if(d===25){if(n>=20){id='x_crown';msg+='\n🌟 20칸 이상 모아서 "별 왕관"을 받았어요!'}else msg+=`\n(${n}칸 · 별 왕관은 20칸부터였어요)`}else if(id)msg+='\n🎁 '+XM_ADV[d][1];
 await xmGive(id,xmAdvT(d));await xStar('a');alert(msg)}catch(e){console.error(e)}xmBusy=0;render()};
 window.xmClaim=async()=>{if(!me||xmBusy||xmTotal()<XM_GOAL||xmStarOf(me)<5||(xmD().trc||{})[me])return;xmBusy=1;try{const r=await runTransaction(ref(db,DBB+'/xm/trc/'+me),c=>c?undefined:NOW());if(r.committed){await xmGive('x_fairy',50);alert('🎄 마을 트리 완성 보상!\n+50 달란트 · 트리 요정 펫')}}catch(e){}xmBusy=0;render()};
 window.xmJoin=async v=>{if(!me||xmNow().d>=19)return;await set(ref(db,DBB+'/xm/ss/'+me),v?NOW():null)};
@@ -4493,10 +4493,10 @@ const tp=document.querySelector('.top');if(tp&&on&&!$('xlt')){let h='';for(let i
 window.xmSnow=()=>{localStorage.setItem('m1_nosnow',localStorage.getItem('m1_nosnow')==='1'?'0':'1');xmInit();render()};
 window.xmTheme=()=>{localStorage.setItem('m1_noxm',localStorage.getItem('m1_noxm')==='1'?'0':'1');xmInit();sceneKey='';render()};
 function xmRender(g){const el=$('xmc');if(!el)return;const x=xmNow();if(!xmMon()||!me){el.style.display='none';return}el.style.display='';xmPair();
-const dd=Math.max(0,25-x.d),tabs=[['adv','대림절 달력'],['tree','마을 트리'],['ss','비밀 산타'],...(x.d>=25?[['yr','연말정산']]:[])];if(xmTab==='yr'&&x.d<25)xmTab='adv';
+const dd=Math.max(0,25-x.d),tabs=[['adv','선물 달력'],['tree','마을 트리'],['ss','비밀 산타'],...(x.d>=25?[['yr','연말정산']]:[])];if(xmTab==='yr'&&x.d<25)xmTab='adv';
 let h=`<div class="t">성탄 마을 <span class="xdd">${dd?'성탄절까지 D-'+dd:'메리 크리스마스'}</span></div><div class="xtb">${tabs.map(([k,n])=>`<button class="${xmTab===k?'on':''}" onclick="xmT('${k}')">${n}</button>`).join('')}</div>`;
 if(xmTab==='adv'){const M=xmAdvMine(),n=Object.keys(M).length;h+=`<div class="xadv">${Array.from({length:25},(_,i)=>{const d=i+1,o=M[d],td=d===x.d&&!o,ms=d<x.d&&!o,sp=XM_ADV[d]||d===25;return`<button class="${o?'op':td?'td':ms?'ms':'lk'}${sp?' sp':''}" ${td?`onclick="xmAdv(${d})"`:''}>${o?'✓':d}</button>`}).join('')}</div>
-<div class="sm" style="margin-top:8px">하루에 한 칸, <b>그날 칸만</b> 열 수 있어요 · ${n}/25칸 · 열 때마다 달란트와 트리 별 1개<br>특별한 칸: 7일 선물상자 펫 · 14일 성탄 초록 이름 · 21일 반짝이 트리 · 24일 성탄 금빛 이름 · <b>25일에 20칸 이상이면 성탄의 별 왕관</b></div>`}
+<div class="sm" style="margin-top:8px">하루에 한 칸, <b>그날 칸만</b> 열 수 있어요 · ${n}/25칸 · 열 때마다 달란트와 트리 별 1개<br>특별한 칸: 7일 선물상자 펫 · 14일 성탄 초록 이름 · 21일 반짝이 트리 · 24일 성탄 금빛 이름 · <b>25일에 20칸 이상이면 별 왕관</b></div>`}
 else if(xmTab==='tree'){const tot=xmTotal(),st=xmStage(),my=xmStarOf(me),done=tot>=XM_GOAL,cl=(xmD().trc||{})[me],tdy=((xmD().st||{})[me]||{})[kday()]||{};
 h+=`<div class="xtr"><div>${xmTreeSVG(st,72)}</div><div style="flex:1"><div class="sm">마을 모두가 모은 별</div><div class="xbar"><i style="width:${Math.min(100,tot*100/XM_GOAL)}%"></i></div><div class="sm">${tot} / ${XM_GOAL} · ${st*10}% 장식됨 · 내 별 ${my}개</div>
 ${done?(cl?'<div class="q" style="margin-top:6px">완성 보상 받았어요 · 트리 요정</div>':my>=5?btn('완성 보상 받기 (+50 · 트리 요정 펫)','xmClaim()',0,'p'):'<div class="sm" style="margin-top:6px">별을 5개 이상 모은 사람만 보상을 받아요</div>'):'<div class="sm" style="margin-top:6px">다 차면 별 5개 이상 모은 사람 모두 +50 달란트 · 트리 요정 펫</div>'}</div></div>
@@ -4508,14 +4508,14 @@ else{h+=`<div class="q">내가 몰래 챙길 사람: <b>${esc(to)}</b></div>${rv
 const giver=Object.keys(P).find(n=>P[n]===me);if(rv&&giver)h+=`<div class="q" style="margin-top:6px">나의 비밀 산타는… <b>${esc(giver)}</b>님이었어요!</div>`}
 if(inb.length)h+=`<div class="sm" style="margin-top:8px">받은 쪽지</div>`+inb.map(([k,m])=>`<div class="xnt"><b>${rv?esc(m.f):'비밀 산타'}</b>${m.g?` · +${m.g} 달란트`:''}<div>${esc(m.t||'')}</div></div>`).join('')}
 else if(xmTab==='yr')h+=`<div class="sm">올해 원우마을에서 보낸 시간을 이야기로 모아봤어요.</div>${btn('나의 2026 연말정산 보기','xmYear()',0,'p')}`;
-const xt=Object.keys(pfOf(me).xmt||{}).length;h+=`<div class="sm" style="margin-top:10px;opacity:.8">성탄 숨은 칭호 ${xt}/6 · 힌트: 조용한 밤, 세 가지 선물, 양 떼를 지키는 눈…</div>`;
+const xt=Object.keys(pfOf(me).xmt||{}).length;h+=`<div class="sm" style="margin-top:10px;opacity:.8">성탄 숨은 칭호 ${xt}/6 · 힌트: 한밤의 강가, 별 세 개, 날카로운 눈…</div>`;
 if(!el.querySelector('[data-keep]')||document.activeElement!==$('xmn'))el.innerHTML=h}
 window.xmYear=()=>{const p=pfOf(me),s=p.st||{},rl=Object.entries(p.rl||{}).sort((a,b)=>b[1].g-a[1].g),gm=gfMe(),dex=Object.keys(gm.c||{}).length,tot=gm.n||0,big=Object.entries(gm.mx||{}).sort((a,b)=>b[1]-a[1])[0],bf=big&&GF.L.find(f=>f.id===big[0]),adv=Object.keys(xmAdvMine()).length,ach=ACH.filter(a=>{try{return a[3](s,p)}catch(e){return false}}).length,gN=Math.max(s.g||0,Object.values(p.rl||{}).reduce((t,x)=>t+(x.g||0),0)),wN=Math.max(s.w||0,Object.values(p.rl||{}).reduce((t,x)=>t+(x.w||0),0)),wr=gN?Math.round(wN*100/gN):0,C=(cap,body)=>wtCut('wd',cap,`<div class="xyr">${body}</div>`);
 wtC=[C('2026 원우마을 연말정산',`${wtFig(me,{w:70})}<div class="wtn"><b>${esc(me)}</b>님의 한 해</div>`),
 C('마피아 마을에서',`<div class="xyb">${gN}<small>판 참가</small></div><div class="wtn">${wN}번 이겼어요 · 승률 ${wr}%${s.best>=2?` · 최고 ${s.best}연승`:''}</div>${rl[0]?`<div class="wtn">가장 많이 맡은 직업: <b>${(RN[rl[0][0]]||rl[0][0]).replace(/^\S+\s/,'')}</b> (${rl[0][1].g}번)</div>`:''}`),
 C('달란트와 치장',`<div class="xyb">${earned(me)}<small>달란트를 벌었어요</small></div><div class="wtn">치장 아이템 ${oc(p)}개 · 업적 ${ach}개</div>`),
 C('강가에서',`<div class="xyb">${tot}<small>마리 낚았어요</small></div><div class="wtn">도감 ${dex}종${bf?` · 가장 큰 물고기 <b>${esc(bf.n||bf.name||'')}</b> ${big[1]}cm`:''}</div>`),
-C('성탄 마을',`<div class="xyb">${adv}<small>칸의 대림절 달력</small></div><div class="wtn">트리에 별 ${xmStarOf(me)}개를 달았어요 · 숨은 칭호 ${Object.keys(p.xmt||{}).length}개</div>`),
+C('성탄 마을',`<div class="xyb">${adv}<small>칸의 선물 달력</small></div><div class="wtn">트리에 별 ${xmStarOf(me)}개를 달았어요 · 숨은 칭호 ${Object.keys(p.xmt||{}).length}개</div>`),
 C('',`<div class="xyb" style="font-size:1.6rem">메리 크리스마스</div><div class="wtn">2027년에도 원우마을에서 함께해요</div>`)];
 wtI=0;wtArc=false;let el=$('wtv');if(!el){el=document.createElement('div');el.id='wtv';document.body.appendChild(el)}wtShow();el.classList.add('op')};
 setTimeout(()=>{try{xmInit()}catch(e){}},50);setInterval(()=>{try{xmInit()}catch(e){}},6e4);
