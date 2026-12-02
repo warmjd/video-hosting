@@ -4342,7 +4342,8 @@ if(op){const t=NOW(),kv=D.vil[me],ia=Object.keys(grp).filter(v=>admin||v===kv).m
 el.innerHTML=h}
 const FOLD=['bd','vc','hist','fame'];let fd=Object.assign({},JSON.parse(localStorage.getItem('m1_fd')||'{}'));
 window.foldT=id=>{fd[id]=!fd[id];localStorage.setItem('m1_fd',JSON.stringify(fd));render()};
-function foldApply(){FOLD.forEach(id=>{const el=$(id);if(!el||el.style.display==='none')return;const t=el.querySelector('.t');if(!t)return;const f=!!fd[id];t.style.cursor='pointer';t.onclick=()=>foldT(id);t.querySelectorAll('.fa').forEach(x=>x.remove());t.insertAdjacentHTML('beforeend','<span class="fa" style="float:right;opacity:.6">'+(f?'▸ 펼치기':'▾ 접기')+'</span>');[...el.children].forEach(c=>{if(c!==t&&!c.contains(t))c.style.display=f?'none':''})})}
+const foldMO=new Set();function foldOne(id){const el=$(id);if(!el)return;if(!foldMO.has(id)){foldMO.add(id);new MutationObserver(()=>foldOne(id)).observe(el,{childList:true})}if(el.style.display==='none')return;const t=el.querySelector('.t');if(!t)return;const f=!!fd[id],lb=f?'▸ 펼치기':'▾ 접기';t.style.cursor='pointer';t.onclick=()=>foldT(id);const fa=t.querySelectorAll('.fa');if(fa.length!==1||fa[0].textContent!==lb){fa.forEach(x=>x.remove());t.insertAdjacentHTML('beforeend','<span class="fa" style="float:right;opacity:.6">'+lb+'</span>')}[...el.children].forEach(c=>{if(c!==t&&!c.contains(t)){const v=f?'none':'';if(c.style.display!==v&&(f||c.style.display==='none'))c.style.display=v}})}
+function foldApply(){FOLD.forEach(foldOne)}
 // ── 규칙서 (탭으로 정리) ──
 let rTab='flow';
 window.rulesOpen=()=>{$('ov').classList.add('op');document.body.style.overflow='hidden';rulesRender()};
