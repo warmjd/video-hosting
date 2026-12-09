@@ -410,10 +410,10 @@ body.xmas{--pink:#ff8787}body.xmas .nav button.on,body.xmas .nav button[aria-cur
 .tlw{width:32px!important;height:28px;border-radius:8px;background:#2a2640;display:flex;align-items:center;justify-content:center}.tlw i{display:block;border-radius:50%;background:#e9e4ff}.tlw.on{outline:2px solid #ffd43b}.tlb{padding:5px 10px!important;font-size:.74rem;border-radius:8px;background:#2a2640}
 .tlrl{display:flex;flex-direction:column;gap:8px;margin-top:8px}.tlrv{background:#1d1932;border-radius:12px;padding:8px;text-align:center}.tlrv small{display:block;color:#a59ec6;font-size:.72rem;margin-bottom:4px}.tlrv b{font-size:1.25rem;color:#ffd43b}.tlrv img{width:100%;max-width:240px;border-radius:8px;background:#fff}
 #tlg{margin:6px 0}
-.rgw{position:relative}#rov{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;pointer-events:none}#rov>*{pointer-events:auto}
+.rgw{position:relative}#rovt{position:absolute;left:0;right:0;top:8px;display:flex;justify-content:center;pointer-events:none}#rov{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;pointer-events:none}#rov>*{pointer-events:auto}
 .rovb{display:flex;align-items:center;gap:10px;background:rgba(20,16,36,.82);backdrop-filter:blur(4px);border-radius:16px;padding:6px 6px 6px 14px;box-shadow:0 4px 14px rgba(0,0,0,.35)}.rovb span{font-size:.82rem;color:#e9e4ff;font-weight:700;white-space:nowrap}.rovb button{width:auto;margin:0;padding:9px 16px;font-size:.88rem}
-.rovh{pointer-events:none!important;font-size:.72rem;color:#fff;background:rgba(20,16,36,.7);border-radius:10px;padding:4px 10px}
-#ring .rch{cursor:pointer}#sfg{pointer-events:auto}
+.rovh{animation:rovf 5s ease forwards;pointer-events:none!important;font-size:.72rem;color:#fff;background:rgba(20,16,36,.7);border-radius:10px;padding:4px 10px}
+#ring .rch{cursor:pointer}@keyframes rovf{0%,75%{opacity:1}100%{opacity:0;visibility:hidden}}#sfg{pointer-events:auto}
 .lbmini{display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:.84rem;color:#cfc8ee}.lbmini b{font-size:.76rem;color:#a59ec6;font-weight:600}
 #rsheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:95;display:none;align-items:flex-end;justify-content:center}#rsheet.op{display:flex}.rsb{background:#231f3c;border-radius:18px 18px 0 0;padding:16px;width:100%;max-width:480px;display:flex;flex-direction:column;gap:8px}
 </style></head><body><div class="w">
@@ -421,7 +421,7 @@ body.xmas{--pink:#ff8787}body.xmas .nav button.on,body.xmas .nav button[aria-cur
 <div id="rmbar" class="rmbar"></div>
 <div class="c kpb" id="kpb" data-tab="game" style="display:none"></div>
 <div id="hd"><div id="hdt"></div><button class="g" id="hdc" onclick="cpNotice()">카톡 공지</button></div><div id="rmd" style="display:none"></div>
-<div class="c" id="ringc" data-tab="game"><div class="t"><span class="gm">🔥 마을 모닥불</span><span class="to">참가자</span></div><div class="rgw"><div id="ring"></div><div id="rov"></div></div><div id="seat"></div><div id="pl" style="margin-top:4px"></div></div>
+<div class="c" id="ringc" data-tab="game"><div class="t"><span class="gm">🔥 마을 모닥불</span><span class="to">참가자</span></div><div class="rgw"><div id="ring"></div><div id="rov"></div><div id="rovt"></div></div><div id="seat"></div><div id="pl" style="margin-top:4px"></div></div>
 <div class="c" id="login" data-tab="game"></div>
 <div class="c" id="me" data-tab="game" style="display:none"></div>
 <div class="c gfz" id="gfz" data-tab="" style="display:none"></div>
@@ -4081,16 +4081,16 @@ function ringRender(g,p){const el=$('ring');if(!el.dataset.init){el.dataset.init
 const mode=skyMode(g),wt=weatherNow(),lv=cLv(cTotal()),key=mode+wt+lv+(document.body.classList.contains('xmas')?xmKey():'');if(key!==sceneKey){sceneKey=key;$('sbg').innerHTML=bgSVG(mode,wt,lv)+(document.body.classList.contains('xmas')?xmScene(mode):'');$('swx').innerHTML=fxSVG(mode,wt)}
 const has=g&&g.roles&&g.phase!=='lobby',names=has?Object.keys(g.roles):Object.keys(D.entries||{}).filter(n=>D.users[n]);
 const spec=has&&(g.phase==='end'||(p&&ghP(g,p))),n=names.length;
-const two=n>10,mO=two?Math.ceil(n*.6):n,pos={};const arr=names.map((x,i)=>{const inr=two&&i>=mO,k=inr?i-mO:i,m=inr?n-mO:mO,a=-Math.PI/2+(two&&!inr?Math.PI/m:0)+k*2*Math.PI/m,px=200+(inr?100:two?172:158)*Math.cos(a),py=(two?222:226)+(inr?52:two?96:84)*Math.sin(a),sc=(0.86+0.16*Math.sin(a))*(two?.74:1),dead=has&&!g.alive[x],h=hs(x);
+const two=n>10,mO=two?Math.ceil(n*.6):n,pos={},NMS=[];const arr=names.map((x,i)=>{const inr=two&&i>=mO,k=inr?i-mO:i,m=inr?n-mO:mO,a=-Math.PI/2+(two&&!inr?Math.PI/m:0)+k*2*Math.PI/m,px=200+(inr?100:two?172:158)*Math.cos(a),py=(two?222:226)+(inr?52:two?96:84)*Math.sin(a),sc=(0.86+0.16*Math.sin(a))*(two?.74:1),dead=has&&!g.alive[x],h=hs(x);
 pos[x]=[px,py,sc];const fall=dead&&!known.has(x);if(dead)known.add(x);
 const role0=has&&(x===p||spec)?ROLEIC[x===p?g.roles[x]:vis(g,g.roles[x])]:'',role=has&&(g.rev||[]).includes(x)?(g.roles[x]==='jesus'?'xcross':'helm'):role0,vo=has&&g.phase==='vote'&&(D.votes[g.day]||{})[x];
 const eq=((D.profiles||{})[x]||{}).eq||{},stt=dead?'dead':(has&&g.phase==='end'&&won(g,x)?'win':'idle');
-const svg=`<g class="rch" data-n="${esc(x)}" transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(${sc.toFixed(2)})">${avatar(x,chOf(x),eq,{state:stt,fall,dl:(h%7)*.35})}`
+const svg=`<g class="rch" data-n="${esc(x)}" transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(${sc.toFixed(2)})">${avatar(x,chOf(x),eq,{state:stt,fall,dl:(h%7)*.35,noName:1})}`
 +(dead?(()=>{const r=g.roles[x],mf=isM(r),rv=spec?(x===p?r:vis(g,r)):'',ic=spec?ROLEIC[rv]:(mf?'knife':'shield'),lb=spec?RN[rv].split(' ').slice(1).join(' '):(mf?'마피아':'시민');return`<rect x="-33" y="-51" width="66" height="17" rx="8" fill="${mf?'#c92a2a':'#2b8a3e'}" stroke="#fff" stroke-opacity=".5"/>${pix(ic,-22,-42.5,1.1)}<text x="5" y="-39" font-size="10" font-weight="800" text-anchor="middle" fill="#fff">${lb}</text>`})():`${role?pix(role,0,-74,1.7,'fa-top'):''}${vo?pix('check',17,-62,1.3):''}`)
-+'</g>';return[py,svg]});
++'</g>';NMS.push(`<g class="rch" data-n="${esc(x)}" transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(${sc.toFixed(2)})">${nameTag(x,eq,dead,false)}</g>`);return[py,svg]});
 let arw='',bdg='';if(has&&g.phase==='trial'){const V=D.votes[g.day]||{},cnt={};Object.keys(V).forEach(f=>{const t=V[f];if(!pos[f]||!pos[t]||!g.alive[f])return;cnt[t]=(cnt[t]||0)+1;const[a1,b1,s1]=pos[f],[a2,b2,s2]=pos[t],y1=b1-28*s1,y2=b2-30*s2,mx=(a1+a2)/2,my=Math.min(y1,y2)-26,dx=a2-mx,dy=y2-my,L=Math.hypot(dx,dy)||1,ex=a2-dx/L*13,ey=y2-dy/L*13;arw+=`<path d="M${a1.toFixed(1)} ${y1.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="#ff6b81" stroke-width="1.7" stroke-dasharray="4 3" opacity=".8" marker-end="url(#vah)"/>`});
 Object.keys(cnt).forEach(t=>{const[x,y,sc]=pos[t],big=cnt[t]>=Math.max(2,...Object.values(cnt));bdg+=`<g transform="translate(${(x+15*sc).toFixed(1)} ${(y-60*sc).toFixed(1)})"><circle r="${big?10:8}" fill="${big?'#e03131':'#ff6b81'}" stroke="#fff" stroke-width="1.6"/><text y="${big?4:3.5}" text-anchor="middle" font-size="${big?12:10}" font-weight="900" fill="#fff">${cnt[t]}</text></g>`})}
-$('sfg').innerHTML=`<defs><marker id="vah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff6b81"/></marker></defs><g transform="translate(10 4)">${campfire()}</g>${arr.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')}${arw}${bdg}${n?'':'<text x="200" y="300" font-size="11" text-anchor="middle" fill="#fff" opacity=".7">아직 모닥불에 아무도 없어요…</text>'}`}
+$('sfg').innerHTML=`<defs><marker id="vah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff6b81"/></marker></defs><g transform="translate(10 4)">${campfire()}</g>${arr.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')}${NMS.join('')}${arw}${bdg}${n?'':'<text x="200" y="300" font-size="11" text-anchor="middle" fill="#fff" opacity=".7">아직 모닥불에 아무도 없어요…</text>'}`}
 
 function detRes(g,p,d){const N=D.night[d]||{},t=(N.detective||{})[p];if(!t)return null;const r=g.roles[t];let x='';if(isM(r)){x=(N.mafia||{})[t];if(x==='-')x=''}else if(r==='doctor')x=(N.doctor||{})[t];else if(r==='police')x=(N.police||{})[t];else if(r==='detective')x=(N.detective||{})[t];return{t,x:x||''}}
 function detList(g,p){let rs='';for(let d=1;d<=g.day;d++){const q=detRes(g,p,d);if(!q)continue;rs+=(d<g.day||g.phase==='end')?`<div>${d}일차: ${q.t} → <b>${q.x?'간밤에 '+q.x+'님에게 능력을 썼어요':'간밤에 아무에게도 능력을 쓰지 않았어요'}</b></div>`:`<div>${d}일차: ${q.t} 조사 중… (결과는 다음 날 아침에 알려드려요)</div>`}return`<div class="q" style="margin-top:8px">🔎 조사 기록\n${rs||'아직 없어요'}</div>`}
@@ -4497,8 +4497,7 @@ let lgAll=false;
 let lbOpen=false;window.lbT=()=>{lbOpen=!lbOpen;render()};
 function rovRender(g,p){const el=$('rov');if(!el)return;let h='';const lob=!g||g.phase==='lobby';
 if(p&&lob){const on=D.entries&&D.entries[p],cnt=Object.keys(D.entries||{}).filter(n=>D.users[n]).length,mn=cfgCheck(CF(),0).min;h=`<div class="rovb"><span>${cnt} / ${mn}명${cnt>=mn?' · 시작 가능':''}</span><button class="${on?'g':'p'}" onclick="applyG()">${on?(autoOn(p)?'이번 판만 빠지기':'신청 완료 ✓ 취소'):'참가 신청하기'}</button></div>`}
-else if(p&&g&&g.roles&&g.alive[p]&&ringActs().length)h=`<div class="rovh">캐릭터를 눌러 바로 ${g.phase==='vote'?'투표':'선택'}할 수 있어요</div>`;
-if(el.innerHTML!==h)el.innerHTML=h}
+if(el.innerHTML!==h)el.innerHTML=h;const t=$('rovt');if(t){const ht=(p&&g&&g.roles&&g.alive[p]&&ringActs().length)?`<div class="rovh">캐릭터를 눌러 바로 ${g.phase==='vote'?'투표':'선택'}할 수 있어요</div>`:'';if(t.innerHTML!==ht)t.innerHTML=ht}}
 function ringActs(n){const A=$('act');if(!A||A.style.display==='none')return[];return[...A.querySelectorAll('button[onclick]')].filter(b=>{const o=b.getAttribute('onclick')||'';return/^(vote|act|fvote|actF|steal|witness|rpPub|pick)/.test(o)&&(!n||o.includes(`'${n}'`))&&!b.disabled})}
 function ringTap(n){const bs=ringActs(n);if(!bs.length){const p=P();if(n&&n!==p)toast(n+'님');return}
 if(bs.length===1){const o=bs[0].getAttribute('onclick')||'';bs[0].click();toast(o.startsWith('vote')?n+'님에게 투표했어요':n+'님을 골랐어요');return}
