@@ -419,6 +419,7 @@ body.xmas{--pink:#ff8787}body.xmas .nav button.on,body.xmas .nav button[aria-cur
 #ring .rch{cursor:pointer}@keyframes rovf{0%,75%{opacity:1}100%{opacity:0;visibility:hidden}}#sfg{pointer-events:auto}
 .lbmini{display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:.84rem;color:#cfc8ee}.lbmini b{font-size:.76rem;color:#a59ec6;font-weight:600}
 #rsheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:95;display:none;align-items:flex-end;justify-content:center}#rsheet.op{display:flex}.rsb{background:#231f3c;border-radius:18px 18px 0 0;padding:16px;width:100%;max-width:480px;display:flex;flex-direction:column;gap:8px}
+.homeb{display:flex;align-items:center;gap:6px;background:#1f3a5a;border:1px solid #4dabf7;border-radius:14px;padding:8px 10px;margin:0 0 10px;font-size:.8rem;color:#e7f5ff}.homeb span{flex:1}.homeb button{width:auto;margin:0;padding:7px 10px;font-size:.78rem}
 #sit{margin:-4px 0 10px}.sitl{font-size:.78rem;color:#cfc8ee;background:rgba(255,255,255,.05);border-radius:12px;padding:7px 12px;line-height:1.5}.sitl b{color:#ff8787}.sitl em{font-style:normal;color:#ffd43b;font-weight:700}.sitl.dg{background:rgba(224,49,49,.14);border:1px solid rgba(255,135,135,.35)}
 #skero .kero{cursor:pointer;pointer-events:auto}
 .kge{margin-top:10px;padding:10px;border-radius:12px;background:#1d1932;display:flex;flex-direction:column;gap:6px}.kge select,.kge input,.kge textarea{width:100%}.kge textarea{background:#1a1730;color:#e9e4ff;border:1px solid #3a3456;border-radius:12px;padding:10px;font:inherit}
@@ -749,7 +750,8 @@ const btn=(t,fn,on,cls)=>`<button class="${on?'on':cls||''}" onclick="${fn}">${t
 const hm=t=>{const d=new Date(t),n=new Date(NOW()),tm=d.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}),tw=new Date(NOW()+864e5);return(d.toDateString()===n.toDateString()?'오늘 ':d.toDateString()===tw.toDateString()?'내일 ':(d.getMonth()+1)+'/'+d.getDate()+' ')+tm};
 const PHN={vote:'낮 투표',trial:'최후 변론',night:'밤'};
 function cd(){const g=G(),el=$('hdt');if(!el||!g||!['vote','trial','night'].includes(g.phase))return;const s=Math.max(0,Math.floor((g.deadline-NOW())/1000)),h=s/3600|0,m=s/60%60|0;el.innerHTML=`<b>${g.day}일차 · ${PHN[g.phase]}</b><span>${hm(g.deadline)} 마감 · ${h?h+'시간 ':''}${h||m?m+'분':s+'초'} 남음</span>`}
-function noticeTxt(){const g=G(),u=location.href.split('?')[0],n=Object.keys(D.entries||{}).filter(k=>D.users[k]).length;
+const vUrl=()=>location.origin+location.pathname+(VK?'?v='+encodeURIComponent(VK):'');
+function noticeTxt(){const g=G(),u=vUrl(),n=Object.keys(D.entries||{}).filter(k=>D.users[k]).length;
 if(!g||g.phase==='lobby')return`[${RNM()} 마피아] 참가 신청 받는 중\n현재 ${n}/${capP()}명${D.lobbyDl?' · '+hm(D.lobbyDl)+' 마감':''}\n${u}`;
 if(g.phase==='end')return`[${RNM()} 마피아] 게임 종료\n${stripE(g.winner||'')}\n${u}`;
 const d=g.day,dl=hm(g.deadline);
@@ -2359,7 +2361,7 @@ el.style.display='block';el.innerHTML=`<div class="t">${d}일차 재판 결과</
 const rmdKeep=()=>!!(admin||isKp(me)||(!VK&&me&&(D.keepers||{})[me]));
 function rmdLeft(){const g=G();if(!g||!g.roles||!['vote','trial','night'].includes(g.phase)||!g.deadline)return null;const l=g.deadline-NOW();return l>0&&l<=36e5?l:null}
 function rmdWho(g){const a=al(g).filter(v=>g.roles[v]),d=g.day;if(g.phase==='vote'){const V=D.votes[d]||{};return a.filter(v=>!(V[v]&&g.alive[V[v]]&&V[v]!==v))}if(g.phase==='trial'){if(!g.def)return[];const F=D.fv[d]||{};return a.filter(v=>v!==g.def&&!(F[v]==='y'||F[v]==='n'))}return null}
-function remindTxt(){const g=G(),u=location.href.split('#')[0],w=rmdWho(g),m=Math.max(1,Math.round(rmdLeft()/6e4)),what=g.phase==='vote'?'추방 투표':g.phase==='trial'?'추방 찬반':'밤 행동';
+function remindTxt(){const g=G(),u=vUrl(),w=rmdWho(g),m=Math.max(1,Math.round(rmdLeft()/6e4)),what=g.phase==='vote'?'추방 투표':g.phase==='trial'?'추방 찬반':'밤 행동';
 return`⏰ [${RNM()} 마피아] ${g.day}일차 ${what} 마감 ${m>=55?'1시간':m+'분'} 전! (${hm(g.deadline)} 마감)\n`+(w?(w.length?`아직 안 한 사람 (${w.length}명): ${w.join(', ')}`:'모두 했어요 👍'):'마피아·의사·경찰·탐정은 잊지 말고 골라 주세요')+`\n👉 ${u}`}
 window.cpRemind=()=>{const g=G();cpTxt(remindTxt());try{localStorage.setItem('m1_rmd',(g.sid||0)+'_'+g.day+g.phase)}catch(e){}rmdRender()};
 function rmdRender(){const el=$('rmd');if(!el)return;const l=rmdLeft(),g=G();if(l==null||!me){el.style.display='none';return}const m=Math.max(1,Math.ceil(l/6e4)),w=rmdWho(g)||[],mine=g.roles[me]&&g.alive[me]&&w.includes(me),kp=rmdKeep();
@@ -4333,7 +4335,7 @@ const fmtDl=()=>D.lobbyDl?new Date(D.lobbyDl).toLocaleString('ko-KR',{month:'num
 const nextDl=()=>{const d=new Date(NOW());d.setHours(DL_H,0,0,0);if(d.getTime()<=NOW()+36e5)d.setDate(d.getDate()+1);return d.getTime()};
 window.cpTxt=async t=>{try{await navigator.clipboard.writeText(t);toast('복사했어요. 카톡방에 붙여넣으세요')}catch(e){prompt('길게 눌러 복사하세요',t)}};
 window.cpSum=()=>cpTxt(ysTxt);
-window.cpRecruit=()=>{const n=Object.keys(D.entries||{}).filter(k=>D.users[k]).length;cpTxt('[마피아 모집] 이번 판 참가 신청 중이에요 🙋\n현재 '+n+'/'+capP()+'명 · 마감 '+fmtDl()+'\n'+location.href.split('?')[0])};
+window.cpRecruit=()=>{const n=Object.keys(D.entries||{}).filter(k=>D.users[k]).length;cpTxt('[마피아 모집] 이번 판 참가 신청 중이에요 🙋\n현재 '+n+'/'+capP()+'명 · 마감 '+fmtDl()+'\n'+vUrl())};
 window.setHello=t=>{const n=P();if(!n||!lobbyNow())return;set(ref(db,ROOT+'/hello/'+n),String(t).trim().slice(0,30)||null)};
 function lobbyExtra(p){return '<input data-keep="1" maxlength="30" placeholder="💬 한 줄 인사 (예: 길동입니다 · 키 큼)" value="'+esc(D.hello[p]||'')+'" onchange="setHello(this.value)"><div class="sm">⏰ 신청 마감 '+fmtDl()+' · 정원 '+capP()+'명'+(D.lobbyMsg?'\n'+esc(D.lobbyMsg):'')+'</div><div class="q" style="font-size:.8rem">🙋 신청자\n'+(Object.keys(D.entries||{}).filter(n=>D.users[n]).map(n=>(D.vil[n]?esc(D.vil[n])+' · ':'')+esc(n)+(D.hello[n]?' — '+esc(D.hello[n]):'')).join('\n')||'아직 없어요')+'</div>'+btn('📋 모집 공지 복사','cpRecruit()',0,'g')}
 const WK=()=>Math.floor((NOW()+9*36e5-4*864e5)/(7*864e5));
@@ -4583,6 +4585,10 @@ const h=`<div class="t">🐈 케로</div><div class="sm">물결마을 모닥불 
 
 
 /* ===== 한 줄 상황 요약 ===== */
+function homeBar(){let el=$('homeb');if(ISO){if(me)try{localStorage.setItem('m1_home','물결마을')}catch(e){}if(el)el.remove();return}
+const show=!VK&&me&&(localStorage.getItem('m1_home')==='물결마을'||ISO_SEED.includes(me))&&sessionStorage.getItem('m1_homex')!=='1';if(!show){if(el)el.remove();return}
+if(!el){const bar=$('rmbar');if(!bar)return;bar.insertAdjacentHTML('afterend','<div id="homeb"></div>');el=$('homeb')}const h=`<div class="homeb"><span>여기는 <b>원우마을</b>이에요. 물결마을 주민이면 →</span><button class="p" onclick="location.href=location.pathname+'?v='+encodeURIComponent('물결마을')">물결마을로 가기</button><button class="g" onclick="sessionStorage.setItem('m1_homex','1');homeBar()">✕</button></div>`;if(el.innerHTML!==h)el.innerHTML=h}
+window.homeBar=homeBar;
 function sitRender(g){const el=$('sit');if(!el)return;if(!g||!g.roles||!['vote','trial','night'].includes(g.phase)){el.style.display='none';return}
 const a=al(g),m=a.filter(n=>isM(g.roles[n])).length,o=a.length-m+Object.keys(g.rise||{}).length,k=o-m;
 let t=`마피아 <b>${m}</b> : 시민 편 ${o} · `;
@@ -4751,7 +4757,7 @@ setTimeout(()=>{try{xmInit()}catch(e){}},50);setInterval(()=>{try{xmInit()}catch
 
 window.lgMore=()=>{lgAll=!lgAll;render()};
 function render(){const fe0=document.activeElement;if(fe0&&fe0.dataset&&fe0.dataset.keep)return;RH={};const g=G(),p=P(),$u=Object.keys(D.users);hist(g,p);ringRender(g,p);awardRender(g);storyRender(g);tresRender(g);clueRender(g,p);hotfixNote();gfOpenNote();gfPioneer();glRender(g);spRender(g);mchRender(g);ghostNote(g);gfRender(g);gfPub(g);roomHead();roomBar();kpBox(g);flagSync();flagGive(g);svyRender(g,p);calRender();plazaRender(g);seatRender(g);presUp();shopRender();fameRender();dexRender();autoClaim();ysRender(g);bdRender(g,p);ntRender(g,p);vcRender(g,p);try{xmRender(g)}catch(e){console.error(e)}try{tlRender(g)}catch(e){console.error(e)}try{refRender()}catch(e){console.error(e)}try{keroCard()}catch(e){console.error(e)}setTimeout(()=>{try{rovRender(g,p)}catch(e){console.error(e)}},0);foldApply();
-{const gp=g&&['vote','trial','night'].includes(g.phase),N=Object.keys(D.entries||{}).filter(n=>D.users[n]).length;$('hdt').innerHTML=g&&g.phase==='end'?'<b>게임 종료</b><span>'+esc(stripE(g.winner||''))+'</span>':gp?'':'<b>참가 신청 중</b><span>신청 '+N+'명 · 최소 '+cfgCheck(CF(),0).min+'명'+(D.lobbyDl?' · '+hm(D.lobbyDl)+' 마감':'')+(TEST?' · 테스트':'')+'</span>';const hc=$('hdc');hc.style.display=me?'':'none';hc.classList.toggle('nw',!!(g&&gp&&localStorage.getItem('m1_ntc')!==(g.sid||0)+'_'+(g.seq||0)+g.phase))}cd();try{rmdRender()}catch(e){}try{sitRender(g)}catch(e){}
+{const gp=g&&['vote','trial','night'].includes(g.phase),N=Object.keys(D.entries||{}).filter(n=>D.users[n]).length;$('hdt').innerHTML=g&&g.phase==='end'?'<b>게임 종료</b><span>'+esc(stripE(g.winner||''))+'</span>':gp?'':'<b>참가 신청 중</b><span>신청 '+N+'명 · 최소 '+cfgCheck(CF(),0).min+'명'+(D.lobbyDl?' · '+hm(D.lobbyDl)+' 마감':'')+(TEST?' · 테스트':'')+'</span>';const hc=$('hdc');hc.style.display=me?'':'none';hc.classList.toggle('nw',!!(g&&gp&&localStorage.getItem('m1_ntc')!==(g.sid||0)+'_'+(g.seq||0)+g.phase))}cd();try{rmdRender()}catch(e){}try{sitRender(g)}catch(e){}try{homeBar()}catch(e){}
 $('login').style.display=me?'none':'';if(!me&&!$('nm'))$('login').innerHTML=(VK?`<div class="t">${esc(RNM())}에 오신 걸 환영해요</div><div class="sm" style="margin-bottom:10px">처음이면 <b>본인 이름</b>을 적고 <b>숫자 4자리 비밀번호</b>를 정해 주세요. 지금 넣은 번호가 앞으로 비밀번호가 돼요.<br>${ISO?'이미 이 마을 주민이면 쓰던 이름·비밀번호로 들어오면 돼요. 다른 마을 계정으로는 들어올 수 없어요.':'이미 계정이 있으면 쓰던 이름·비밀번호로 들어오면 돼요.'}</div>`:'<div class="t">입장하기</div><div class="sm" style="margin-bottom:10px">이름을 고르고 비밀번호 숫자 4자리를 넣어주세요. 처음이면 지금 넣은 번호가 비밀번호가 돼요.</div><div class="g2">'+ROSTER.map(n=>`<button class="g" onclick="pick('${n}')">${n}</button>`).join('')+'</div>')+'<input id="nm" maxlength="8" placeholder="이름 (예: 홍길동)" style="margin-top:10px"><input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="비밀번호 4자리"><button class="p" style="width:100%;margin-top:6px" onclick="login()">입장</button><div class="sm" id="lm"></div>';
 $('acct').innerHTML=me?autoRow(me)+`<div class="sm" style="margin:0 2px 6px">내 계정</div><div class="row2" style="background:#2e2850;border-radius:16px;padding:12px 14px"><div class="nm2"><b>${esc(me)}</b> <span class="sm">· ${((D.profiles||{})[me]||{}).t||0} 달란트</span>${as?` · <b style="color:#ffd43b">${as}</b>로 보는 중`:''}</div>${btn('로그아웃','logout()',0,'g')}</div>`:'';
 const M=$('me'),A=$('act');M.style.display=A.style.display='none';
