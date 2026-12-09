@@ -4499,7 +4499,7 @@ setTimeout(()=>{$('rms').innerHTML=`<div class="t" style="margin-bottom:4px">저
 · 오픈 전에 먼저 낚시해 준 사람에게는 한정 칭호 「저승 개척자」를 드려요.
 · 새내기 보너스: 도감 40종 전까지는 <b>아직 못 잡은 물고기가 훨씬 잘 나와요</b>. 금방 따라잡아요!
 · 유령 혜택은 그대로: 망각의 소 · 판당 30달란트 · 반짝 확률 업</div><button class="p" style="width:100%;margin-top:12px" onclick="roomClose()">6시에 만나요</button>`;$('rmo').classList.add('on')},ntDone&&!localStorage.getItem('m1_nt_hf1x')?400:0)}
-function hotfixNote(){if(ntDone||!loaded||!me)return;ntDone=1;let seen='';try{seen=localStorage.getItem('m1_nt_hf1')}catch(e){}if(seen)return;try{localStorage.setItem('m1_nt_hf1','1');sessionStorage.setItem('m1_rmo','1')}catch(e){}
+function hotfixNote(){return;if(ntDone||!loaded||!me)return;ntDone=1;let seen='';try{seen=localStorage.getItem('m1_nt_hf1')}catch(e){}if(seen)return;try{localStorage.setItem('m1_nt_hf1','1');sessionStorage.setItem('m1_rmo','1')}catch(e){}
 $('rms').innerHTML=`<div class="t" style="margin-bottom:8px">서충원 트롤 방지 핫픽스</div><div class="q" style="font-size:.86rem;line-height:1.6">이제 게임 중 캡처는 <b>증거가 안 돼요.</b>
 · 내 직업 카드는 평소엔 가려져 있고, <b>꾹 누르고 있는 동안만</b> 진짜 직업이 보여요.
 · 카드 아래 <b>위장 카드</b>를 누르면, 평소 화면에 아무 직업 카드나 띄워둘 수 있어요. 진짜 카드와 겉모습이 완전히 똑같아요.
