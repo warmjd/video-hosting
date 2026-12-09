@@ -486,13 +486,14 @@ let D={users:{},game:null,votes:{},night:{},ghost:{},fv:{},entries:{},profiles:{
 const SHK=new Set(["xm","bth","gfeed","gfish","users", "profiles", "likes", "castle", "refunds", "plays", "lp", "seen", "vil", "card", "keepers", "grants", "survey", "yard", "rooms", "where"]);
 const DK={kero:{},ref:{},mem:{},tl:{},xm:{},bth:{},gpw:{},spc:{},mch:{},gfon:{},gfeed:{},gfish:{},glc:{},rinfo:{},rooms:{},where:{},cpub:{},dfs:{},survey:{},qa:{},pin:{},news:{},archIdx:{},pres:{},shout:{},poke:{},cheer:{},yard:{},lw:{},optout:{},users:{},game:null,votes:{},night:{},ghost:{},fvotes:{},entries:{},profiles:{},last:[],cfg:null,refunds:{},likes:{},castle:{},board:{},why:{},lobbyDl:0,lobbyMsg:'',hello:{},vil:{},card:{},plays:{},lp:{},seen:{},keepers:{},endAt:0};
 let got=0,rq=0;const kickR=()=>{if(rq)return;rq=1;setTimeout(()=>{rq=0;render();tick()},40)};
+const CSB=()=>ISO?ROOT:DBB;
 const ISOK=['users','profiles','likes','castle','plays','lp','seen','vil','card','keepers','where','gfish','yard'],RAW={};
 function isoView(k){const v=RAW[k];if(!ISO||!v||typeof v!=='object')return v;const all=RAW.users||{},o={};for(const n in v)if(!all[n]||isMem(n))o[n]=v[n];return o}
 function isMem(n){return !!(n&&(((D.mem||{})[n])||ISO_SEED.includes(n)))}
 function isoAll(){ISOK.forEach(k=>{if(k in RAW)D[k]=isoView(k)})}
 let isoKick=0;if(ISO)setInterval(()=>{if(loaded&&me&&!admin&&(RAW.users||{})[me]&&!isMem(me)&&!isoKick){isoKick=1;const n=me;me='';as='';localStorage.removeItem('m1_me');isoAll();render();alert(n+'님은 물결마을 주민이 아니에요.\n물결마을은 주민만 들어올 수 있어요.');isoKick=0}},1500);
 window.isoInvite=async()=>{if(!(admin||isKp(me)))return;const n=(prompt('주민으로 들일 기존 계정 이름')||'').trim();if(!n)return;if(!(RAW.users||{})[n])return alert('그런 이름의 계정이 없어요');await set(ref(db,ROOT+'/mem/'+n),NOW());toast(n+'님을 주민으로 들였어요')};
-Object.keys(DK).forEach(k=>{let first=1;onValue(ref(db,(SHK.has(k)?DBB:ROOT)+'/'+k),x=>{const v0=x.val(),d=DK[k];const v=v0==null?(Array.isArray(d)?[]:d&&typeof d==='object'?{}:d):v0;if(ISO&&ISOK.includes(k)){RAW[k]=v;D[k]=isoView(k)}else D[k==='fvotes'?'fv':k]=v;if(ISO&&(k==='mem'||k==='users'))isoAll();if(first){first=0;got++}if(got>=Object.keys(DK).length){loaded=true;kickR()}})});
+Object.keys(DK).forEach(k=>{let first=1;onValue(ref(db,((SHK.has(k)&&!(ISO&&k==='castle'))?DBB:ROOT)+'/'+k),x=>{const v0=x.val(),d=DK[k];const v=v0==null?(Array.isArray(d)?[]:d&&typeof d==='object'?{}:d):v0;if(ISO&&ISOK.includes(k)){RAW[k]=v;D[k]=isoView(k)}else D[k==='fvotes'?'fv':k]=v;if(ISO&&(k==='mem'||k==='users'))isoAll();if(first){first=0;got++}if(got>=Object.keys(DK).length){loaded=true;kickR()}})});
 async function H(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const G=()=>D.game,P=()=>as||me,HR=Q.includes('fast')?6e4:36e5,T_VOTE=12*HR,T_TRIAL=3*HR,T_NIGHT=9*HR;
@@ -4116,12 +4117,12 @@ const lordOf=()=>{if(!CASTLE_ON)return'';const c=CS();return c.lord&&c.inv&&c.in
 const feeOf=p=>{const l=lordOf();return l&&l!==me?Math.round(p*rateOf()/100):0};
 const cLv=t=>t>=3000?4:t>=1000?3:t>=300?2:t>0?1:0,CLN=['빈 땅','나무 요새','돌 성채','왕성','황금성'];
 async function payLord(fee,why){const l=lordOf();if(!l||fee<=0||l===me)return;await runTransaction(ref(db,DBB+'/profiles/'+l),c=>{c=c||{t:0};if(c.earn==null)c.earn=(c.t||0)+spentOf(c.own);c.t=(c.t||0)+fee;c.earn+=fee;return c});
-await runTransaction(ref(db,DBB+'/castle'),c=>{c=c||{};c.tax=c.tax||{};c.tax[l]=(c.tax[l]||0)+fee;c.log=[`${me} ${why} · 수수료 ${fee}`,...(c.log||[])].slice(0,15);return c})}
+await runTransaction(ref(db,CSB()+'/castle'),c=>{c=c||{};c.tax=c.tax||{};c.tax[l]=(c.tax[l]||0)+fee;c.log=[`${me} ${why} · 수수료 ${fee}`,...(c.log||[])].slice(0,15);return c})}
 window.invest=async()=>{const v=parseInt(($('civ')||{}).value,10);if(!me||!(v>=10))return alert('10달란트 이상 입력하세요');const l=lordOf(),need=l&&l!==me?cInv(l)-cInv(me)+1:0;
 if(!confirm(`성에 ${v}달란트 투자할까요?\n투자한 달란트는 돌려받을 수 없어요.\n${l&&l!==me?`대표가 되려면 ${need}달란트 이상 더 투자해야 해요 (현재 대표 ${l}: ${cInv(l)})`:l===me?'당신은 이미 대표예요. 대표 자리를 지키는 데 도움이 돼요.':'첫 투자자가 바로 대표가 돼요!'}`))return;
 const r=await runTransaction(ref(db,DBB+'/profiles/'+me),c=>{if(!c||(c.t||0)<v)return;c.t-=v;return c});if(!r.committed)return alert('달란트가 부족해요');
-await runTransaction(ref(db,DBB+'/castle'),c=>{c=c||{};c.inv=c.inv||{};c.inv[me]=(c.inv[me]||0)+v;const old=c.lord&&c.inv[c.lord]?c.lord:'';if(!old||(old!==me&&c.inv[me]>c.inv[old])){c.lord=me;c.log=[`👑 ${me}님이 새 대표가 되었습니다!`,...(c.log||[])].slice(0,15)}else c.log=[`${me} 성에 ${v} 투자`,...(c.log||[])].slice(0,15);if(c.rate==null)c.rate=10;return c})};
-window.setRate=async d=>{if(lordOf()!==me)return;await runTransaction(ref(db,DBB+'/castle/rate'),c=>Math.max(0,Math.min(20,(c??10)+d)))};
+await runTransaction(ref(db,CSB()+'/castle'),c=>{c=c||{};c.inv=c.inv||{};c.inv[me]=(c.inv[me]||0)+v;const old=c.lord&&c.inv[c.lord]?c.lord:'';if(!old||(old!==me&&c.inv[me]>c.inv[old])){c.lord=me;c.log=[`👑 ${me}님이 새 대표가 되었습니다!`,...(c.log||[])].slice(0,15)}else c.log=[`${me} 성에 ${v} 투자`,...(c.log||[])].slice(0,15);if(c.rate==null)c.rate=10;return c})};
+window.setRate=async d=>{if(lordOf()!==me)return;await runTransaction(ref(db,CSB()+'/castle/rate'),c=>Math.max(0,Math.min(20,(c??10)+d)))};
 function castleSVG(lv,noG){const st=lv>=4?'#e9c46a':'#8d99ae',dk=lv>=4?'#b8860b':'#5c677d',R=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;let s=noG?'':R(0,96,200,46,'#2b3a1a');
 if(lv===0)return s+R(70,88,14,8,'#6c757d')+R(90,84,10,12,'#868e96')+R(104,90,18,6,'#495057');
 if(lv===1){for(let x=44;x<156;x+=8)s+=R(x,74,6,22,'#8b5a2b')+R(x,72,6,3,'#6b4423');return s+R(86,58,28,38,'#a0703f')+`<polygon points="82,58 100,42 118,58" fill="#6b4423"/>`+R(96,80,8,16,'#3b2a1a')}
