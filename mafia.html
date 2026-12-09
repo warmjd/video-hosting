@@ -412,6 +412,7 @@ body.xmas{--pink:#ff8787}body.xmas .nav button.on,body.xmas .nav button[aria-cur
 #tlg{margin:6px 0}
 .rgw{position:relative}#rovt{position:absolute;left:0;right:0;top:8px;display:flex;justify-content:center;pointer-events:none}#rov{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;pointer-events:none}#rov>*{pointer-events:auto}
 .rovb{display:flex;align-items:center;gap:10px;background:rgba(20,16,36,.82);backdrop-filter:blur(4px);border-radius:16px;padding:6px 6px 6px 14px;box-shadow:0 4px 14px rgba(0,0,0,.35)}.rovb span{font-size:.82rem;color:#e9e4ff;font-weight:700;white-space:nowrap}.rovb button{width:auto;margin:0;padding:9px 16px;font-size:.88rem}
+.rovf{background:#231f3c;border:1px solid rgba(255,212,59,.35);border-radius:16px;padding:10px 12px;margin-top:8px;text-align:center}.rft{font-size:.86rem;color:#e9e4ff;margin-bottom:8px}.rft b{color:#ffd43b}.rfb{display:flex;gap:8px}.rfb button{flex:1;margin:0;padding:11px 6px;font-size:.92rem;background:#2e2850;color:#e9e4ff;border-radius:12px}.rfb button.on.y{background:#c92a2a;color:#fff;box-shadow:0 0 0 2px #ffd43b}.rfb button.on.n{background:#1971c2;color:#fff;box-shadow:0 0 0 2px #ffd43b}.rfs{font-size:.68rem;color:#a59ec6;margin-top:6px}
 .rovp{display:flex;align-items:center;gap:6px;background:rgba(20,16,36,.78);border-radius:12px;padding:4px 11px;font-size:.74rem;pointer-events:none}.rovp span{color:#cfc8ee}.rovp b{color:#ffd43b;font-size:.82rem}.rovp.none b{color:#ffa8a8;font-weight:600}
 .mpk{animation:mpk 1.4s ease-in-out infinite}.mck{animation:mck 1.2s ease-in-out infinite}@keyframes mck{50%{transform:translateY(-3px)}}@keyframes mpk{50%{opacity:.4}}
 .rovh{animation:rovf 5s ease forwards;pointer-events:none!important;font-size:.72rem;color:#fff;background:rgba(20,16,36,.7);border-radius:10px;padding:4px 10px}
@@ -426,7 +427,7 @@ body.xmas{--pink:#ff8787}body.xmas .nav button.on,body.xmas .nav button[aria-cur
 <div id="rmbar" class="rmbar"></div>
 <div class="c kpb" id="kpb" data-tab="game" style="display:none"></div>
 <div id="hd"><div id="hdt"></div><button class="g" id="hdc" onclick="cpNotice()">카톡 공지</button></div><div id="rmd" style="display:none"></div><div id="sit" style="display:none"></div>
-<div class="c" id="ringc" data-tab="game"><div class="t"><span class="gm">🔥 마을 모닥불</span><span class="to">참가자</span></div><div class="rgw"><div id="ring"></div><div id="rov"></div><div id="rovt"></div></div><div id="seat"></div><div id="pl" style="margin-top:4px"></div></div>
+<div class="c" id="ringc" data-tab="game"><div class="t"><span class="gm">🔥 마을 모닥불</span><span class="to">참가자</span></div><div class="rgw"><div id="ring"></div><div id="rov"></div><div id="rovt"></div></div><div id="rtr"></div><div id="seat"></div><div id="pl" style="margin-top:4px"></div></div>
 <div class="c" id="login" data-tab="game"></div>
 <div class="c" id="me" data-tab="game" style="display:none"></div>
 <div class="c gfz" id="gfz" data-tab="" style="display:none"></div>
@@ -4596,9 +4597,9 @@ if(g.phase==='trial'){if(p===g.def)return null;const v=(D.fv[d]||{})[p];return{n
 if(g.phase==='night'){const N=D.night[d]||{},k=isM(r)?'mafia':['doctor','police','detective','santa'].includes(r)?r:'';if(!k)return null;const L={mafia:'오늘 밤 습격',doctor:'오늘 밤 보호',police:'오늘 밤 조사',detective:'오늘 밤 추적',santa:'오늘 밤 선물'};return{n:(N[k]||{})[p]||'',lab:L[k]}}return null}
 let lbOpen=false;window.lbT=()=>{lbOpen=!lbOpen;render()};
 function rovRender(g,p){const el=$('rov');if(!el)return;let h='';const lob=!g||g.phase==='lobby';
-const mp=!lob&&myPick(g,p);if(mp)h=`<div class="rovp${mp.n?'':' none'}"><span>${mp.lab}</span><b>${mp.n?esc(mp.n):'아직 없음 · 캐릭터를 눌러 고르기'}</b></div>`;
+const mp=!lob&&myPick(g,p);let th='';if(mp&&g.phase==='trial'){const v=mp.fv;th=`<div class="rovf"><div class="rft">⚖️ <b>${esc(g.def)}</b> 추방할까요?</div><div class="rfb"><button class="${v==='y'?'on y':''}" onclick="fv('y')">👍 추방 찬성</button><button class="${v==='n'?'on n':''}" onclick="fv('n')">👎 추방 반대</button></div><div class="rfs">${v?'눌렀어요 · 마감 전까지 바꿀 수 있어요':'아직 안 눌렀어요'}</div></div>`}else if(mp)h=`<div class="rovp${mp.n?'':' none'}"><span>${mp.lab}</span><b>${mp.n?esc(mp.n):'아직 없음 · 캐릭터를 눌러 고르기'}</b></div>`;
 if(p&&lob){const on=D.entries&&D.entries[p],cnt=Object.keys(D.entries||{}).filter(n=>D.users[n]).length,mn=cfgCheck(CF(),0).min;h=`<div class="rovb"><span>${cnt} / ${mn}명${cnt>=mn?' · 시작 가능':''}</span><button class="${on?'g':'p'}" onclick="applyG()">${on?(autoOn(p)?'이번 판만 빠지기':'신청 완료 ✓ 취소'):'참가 신청하기'}</button></div>`}
-if(el.innerHTML!==h)el.innerHTML=h;const t=$('rovt');if(t){const ht=(p&&g&&g.roles&&g.alive[p]&&ringActs().length)?`<div class="rovh">캐릭터를 눌러 바로 ${g.phase==='vote'?'투표':'선택'}할 수 있어요</div>`:'';if(t.innerHTML!==ht)t.innerHTML=ht}}
+if(el.innerHTML!==h)el.innerHTML=h;const tr=$('rtr');if(tr&&tr.innerHTML!==th)tr.innerHTML=th;const t=$('rovt');if(t){const ht=(p&&g&&g.roles&&g.alive[p]&&ringActs().length)?`<div class="rovh">캐릭터를 눌러 바로 ${g.phase==='vote'?'투표':'선택'}할 수 있어요</div>`:'';if(t.innerHTML!==ht)t.innerHTML=ht}}
 function ringActs(n){const A=$('act');if(!A||A.style.display==='none')return[];return[...A.querySelectorAll('button[onclick]')].filter(b=>{const o=b.getAttribute('onclick')||'';return/^(vote|act|fvote|actF|steal|witness|rpPub|pick)/.test(o)&&(!n||o.includes(`'${n}'`))&&!b.disabled})}
 function ringTap(n){const bs=ringActs(n);if(!bs.length){const p=P();if(n&&n!==p)toast(n+'님');return}
 if(bs.length===1){const o=bs[0].getAttribute('onclick')||'';bs[0].click();toast(o.startsWith('vote')?n+'님에게 투표했어요':n+'님을 골랐어요');return}
