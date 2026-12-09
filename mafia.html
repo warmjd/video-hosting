@@ -458,7 +458,7 @@ body.xmas{--pink:#ff8787}body.xmas .nav button.on,body.xmas .nav button[aria-cur
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import{getDatabase,ref,set,onValue,runTransaction,onDisconnect}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 const cfg={apiKey:"AIzaSyBk2bAqCq_SGeiPJUvoPTRMk0zk3psVewU",authDomain:"jowonu-107aa.firebaseapp.com",databaseURL:"https://jowonu-107aa-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"jowonu-107aa",storageBucket:"jowonu-107aa.firebasestorage.app",messagingSenderId:"332313627395",appId:"1:332313627395:web:eb5e98f35ff3070129f736"};
-const Q=location.search,TEST=Q.includes('test'),ADMINQ=Q.includes('admin')||TEST,DBB=TEST?'m1test':'m1',VK=(new URLSearchParams(Q).get('v')||'').replace(/[.#$\[\]\/\s]/g,'').slice(0,12),ROOT=VK?DBB+'/vr/'+VK:DBB,RNM0=VK||'원우마을',RKEY=VK||'_main',ISO=VK==='물결마을',ISO_SEED=['조동명','꼬북린'],ISO_KP='조동명',ADMIN_PIN='0000',MIN=TEST?4:8;
+const Q=location.search,TEST=Q.includes('test'),ADMINQ=Q.includes('admin')||TEST,DBB=TEST?'m1test':'m1',VK=(new URLSearchParams(Q).get('v')||'').replace(/[.#$\[\]\/\s]/g,'').slice(0,12),ROOT=VK?DBB+'/vr/'+VK:DBB,RNM0=VK||'원우마을',RKEY=VK||'_main',ISO=VK==='물결마을',ISO_SEED=['조동명','꼬북린','은비땅'],ISO_KP='조동명',ADMIN_PIN='0000',MIN=TEST?4:8;
 if(VK==='동명마을')location.replace(location.pathname+'?v='+encodeURIComponent('물결마을')+location.hash);
 const ROSTER=ISO?[]:['조원우','서충원','나선엽','류태웅','박경민','박승호','이다원','유한춘','이재형','한빛','조돌맹','현지석','황동범'];
 const RN={mafia:'🔪 마피아',doctor:'💉 의사',police:'🕵️ 경찰',jester:'🤡 광대',citizen:'🛋️ 백수',godfather:'🕴️ 갓파더',soldier:'🪖 군인',detective:'🔎 탐정',jesus:'✝️ 예수님',mayor:'🏛️ 이장',reporter:'📰 기자',drunk:'🍺 술꾼',witness:'👀 목격자',santa:'🎅 산타',grinch:'🎄 그린치'};
