@@ -420,6 +420,7 @@ body.xmas{--pink:#ff8787}body.xmas .nav button.on,body.xmas .nav button[aria-cur
 #rsheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:95;display:none;align-items:flex-end;justify-content:center}#rsheet.op{display:flex}.rsb{background:#231f3c;border-radius:18px 18px 0 0;padding:16px;width:100%;max-width:480px;display:flex;flex-direction:column;gap:8px}
 #sit{margin:-4px 0 10px}.sitl{font-size:.78rem;color:#cfc8ee;background:rgba(255,255,255,.05);border-radius:12px;padding:7px 12px;line-height:1.5}.sitl b{color:#ff8787}.sitl em{font-style:normal;color:#ffd43b;font-weight:700}.sitl.dg{background:rgba(224,49,49,.14);border:1px solid rgba(255,135,135,.35)}
 #skero .kero{cursor:pointer;pointer-events:auto}
+.kge{margin-top:10px;padding:10px;border-radius:12px;background:#1d1932;display:flex;flex-direction:column;gap:6px}.kge select,.kge input,.kge textarea{width:100%}.kge textarea{background:#1a1730;color:#e9e4ff;border:1px solid #3a3456;border-radius:12px;padding:10px;font:inherit}
 </style></head><body><div class="w">
 <div class="top"><div><h1><span class="gm">🎭 슬로우 <b>마피아</b></span><span class="to">📝 메모</span></h1><span id="rmN" style="display:none"></span></div><div style="display:flex;gap:6px"><button class="rb g" id="sndb" onclick="sndToggle()">효과음 켬</button><button class="rb g" onclick="rulesOpen()">📖 규칙</button></div></div>
 <div id="rmbar" class="rmbar"></div>
@@ -484,7 +485,7 @@ const xmNow=()=>{let t=NOW();try{const q=new URLSearchParams(location.search).ge
 const xmMon=()=>xmNow().m===11,xmWeek=()=>{const x=xmNow();return x.m===11&&x.d>=20&&x.d<=26},xmNight=()=>{const x=xmNow();return x.m===11&&((x.d===24&&x.h>=18)||x.d===25)};onValue(ref(db,'.info/serverTimeOffset'),x=>{OFF=x.val()||0});
 let D={users:{},game:null,votes:{},night:{},ghost:{},fv:{},entries:{},profiles:{},last:[],cfg:null,refunds:{},likes:{},castle:{},board:{},why:{},lobbyDl:0,lobbyMsg:'',hello:{},vil:{},card:{},plays:{},lp:{},seen:{},keepers:{},endAt:0},me=localStorage.getItem('m1_me')||'',as='',admin=false,loaded=false,busy=false,busyAt=0;
 const SHK=new Set(["xm","bth","gfeed","gfish","users", "profiles", "likes", "castle", "refunds", "plays", "lp", "seen", "vil", "card", "keepers", "grants", "survey", "yard", "rooms", "where"]);
-const DK={kero:{},ref:{},mem:{},tl:{},xm:{},bth:{},gpw:{},spc:{},mch:{},gfon:{},gfeed:{},gfish:{},glc:{},rinfo:{},rooms:{},where:{},cpub:{},dfs:{},survey:{},qa:{},pin:{},news:{},archIdx:{},pres:{},shout:{},poke:{},cheer:{},yard:{},lw:{},optout:{},users:{},game:null,votes:{},night:{},ghost:{},fvotes:{},entries:{},profiles:{},last:[],cfg:null,refunds:{},likes:{},castle:{},board:{},why:{},lobbyDl:0,lobbyMsg:'',hello:{},vil:{},card:{},plays:{},lp:{},seen:{},keepers:{},endAt:0};
+const DK={kegg:{},kfound:{},kero:{},ref:{},mem:{},tl:{},xm:{},bth:{},gpw:{},spc:{},mch:{},gfon:{},gfeed:{},gfish:{},glc:{},rinfo:{},rooms:{},where:{},cpub:{},dfs:{},survey:{},qa:{},pin:{},news:{},archIdx:{},pres:{},shout:{},poke:{},cheer:{},yard:{},lw:{},optout:{},users:{},game:null,votes:{},night:{},ghost:{},fvotes:{},entries:{},profiles:{},last:[],cfg:null,refunds:{},likes:{},castle:{},board:{},why:{},lobbyDl:0,lobbyMsg:'',hello:{},vil:{},card:{},plays:{},lp:{},seen:{},keepers:{},endAt:0};
 let got=0,rq=0;const kickR=()=>{if(rq)return;rq=1;setTimeout(()=>{rq=0;render();tick()},40)};
 const CSB=()=>ISO?ROOT:DBB;
 const ISOK=['users','profiles','likes','castle','plays','lp','seen','vil','card','keepers','where','gfish','yard'],RAW={};
@@ -4542,13 +4543,40 @@ h+=`<text y="12" font-size="7" font-weight="800" text-anchor="middle" fill="#fff
 window.keroTap=async()=>{if(!me||!ISO)return;const a=keroAff(me),today=kday(),o=(D.kero||{})[me]||{},cnt=o.d===today?(o.c||0):0,sp=kSp(me),LIM=sp==='b'?20:10,INC=sp==='k'?2:1;
 if(sp){KR.st='purr';KR.t=Date.now()+6000;keroSay(sp==='k'?['…주인?','냐앙! (반가움)','(이름 부르면 돌아봄)','(발등에 턱 올림)','(케로…? 나랑 이름 같네)'][Math.random()*5|0]:['골골골골…','(천천히 눈 깜빡 · 고양이 뽀뽀)','(보희 옆에 식빵 굽기)','(앞발로 꾹꾹)','(작은 물고기를 물어다 줌)'][Math.random()*5|0],3200);KR.heart=Date.now()+3500}else 
 if(a<10&&Math.random()<.7){keroFlee()}else if(a<30){KR.st='idle';KR.t=Date.now()+2500;keroSay(['…냥','(멈칫)','(눈 깜빡)'][Math.random()*3|0]);KR.heart=Date.now()+1200}else{KR.st='purr';KR.t=Date.now()+5000;keroSay(['골골골…','냐아~','(머리 부비)','(발라당)'][Math.random()*4|0],3000);KR.heart=Date.now()+2500}
-if(cnt>=LIM){toast('케로가 오늘은 많이 만져졌대요 · 내일 또 만나요');return}
-try{await runTransaction(ref(db,ROOT+'/kero/'+me),c=>{c=c||{a:0};const d=c.d===today?(c.c||0):0;if(d>=LIM)return;c.a=(c.a||0)+INC;c.c=d+1;c.d=today;c.at=NOW();return c});const na=a+INC;if(sp&&na>=50&&!(pfOf(me).own||{})[sp==='k'?'k_kit':'k_ear']){const id=sp==='k'?'k_kit':'k_ear';await runTransaction(ref(db,DBB+'/profiles/'+me),c=>{c=c||{t:0,own:{},eq:{}};c.own=c.own||{};c.own[id]=1;return c});setTimeout(()=>alert('🐾 케로가 당신에게만 비밀을 알려줬어요.\n'+(sp==='k'?'"아기 케로" 펫을 받았어요. 같은 이름끼리의 인연이래요.':'"케로 귀" 머리띠를 받았어요. 케로가 제일 좋아하는 사람이래요.')+'\n(다른 사람에겐 비밀!)'),400)}toast(`케로 호감도 ${na} · ${keroLvN(na)}${KERO_LV.some(x=>x[0]>a&&x[0]<=na)?' 으로 올랐어요!':''}`)}catch(e){}};
+if(cnt>=LIM){toast('케로가 오늘은 많이 만져졌대요 · 내일 또 만나요');try{await kgCheck(a,cnt)}catch(e){}return}
+try{await runTransaction(ref(db,ROOT+'/kero/'+me),c=>{c=c||{a:0};const d=c.d===today?(c.c||0):0;if(d>=LIM)return;c.a=(c.a||0)+INC;c.c=d+1;c.d=today;c.at=NOW();return c});const na=a+INC;try{await kgCheck(na,cnt+1)}catch(e){}if(sp&&na>=50&&!(pfOf(me).own||{})[sp==='k'?'k_kit':'k_ear']){const id=sp==='k'?'k_kit':'k_ear';await runTransaction(ref(db,DBB+'/profiles/'+me),c=>{c=c||{t:0,own:{},eq:{}};c.own=c.own||{};c.own[id]=1;return c});setTimeout(()=>alert('🐾 케로가 당신에게만 비밀을 알려줬어요.\n'+(sp==='k'?'"아기 케로" 펫을 받았어요. 같은 이름끼리의 인연이래요.':'"케로 귀" 머리띠를 받았어요. 케로가 제일 좋아하는 사람이래요.')+'\n(다른 사람에겐 비밀!)'),400)}toast(`케로 호감도 ${na} · ${keroLvN(na)}${KERO_LV.some(x=>x[0]>a&&x[0]<=na)?' 으로 올랐어요!':''}`)}catch(e){}};
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#skero .kero')){e.preventDefault();keroTap()}});
 function keroInit(pos){RPOS=pos||{};if(!ISO)return;const fx=$('sfx');if(fx&&!$('skero')){fx.insertAdjacentHTML('beforeend','<g id="skero"></g>')}if(!KRT){KRT=setInterval(keroTick,60);setTimeout(keroNext,1500)}}
+
+/* ===== 케로 집사 비밀 공방 (보희·박케로만) ===== */
+const KTY={aff:'호감도가 이 숫자에 닿으면',hour:'이 시간대에 쓰다듬으면 (시작~끝 시)',date:'이 날짜에 쓰다듬으면 (예: 03-14)',name:'이 이름의 사람이 쓰다듬으면',cnt:'하루에 이만큼 쓰다듬으면'};
+let kgOpen=false,kgF={ty:'aff',v:'',v2:'',msg:'',t:0,hint:''};
+const kgMine=()=>Object.entries(D.kegg||{}).filter(([k,e])=>e);
+function kgHit(e,na,cnt){const k=new Date(NOW()+9*36e5),hh=k.getUTCHours(),md=String(k.getUTCMonth()+1).padStart(2,'0')+'-'+String(k.getUTCDate()).padStart(2,'0');
+if(e.ty==='aff')return na>=+e.v;if(e.ty==='hour'){const a=+e.v,b=+e.v2;return a<=b?(hh>=a&&hh<b):(hh>=a||hh<b)}if(e.ty==='date')return md===String(e.v).trim();if(e.ty==='name')return me===String(e.v).trim();if(e.ty==='cnt')return cnt>=+e.v;return false}
+async function kgCheck(na,cnt){const F=((D.kfound||{})[me])||{};for(const[id,e]of kgMine()){if(F[id]||!kgHit(e,na,cnt))continue;const r=await runTransaction(ref(db,ROOT+'/kfound/'+me+'/'+id),c=>c?undefined:NOW());if(!r.committed)continue;const t=Math.max(0,Math.min(50,+e.t||0));if(t)await runTransaction(ref(db,DBB+'/profiles/'+me),c=>{c=c||{t:0,own:{},eq:{}};if(c.earn==null)c.earn=(c.t||0)+spentOf(c.own);c.t=(c.t||0)+t;c.earn+=t;return c});setTimeout(()=>alert('🐾 케로의 비밀을 찾았어요!\n\n'+(e.msg||'')+(t?'\n\n+'+t+' 달란트':'')),500);break}}
+window.kgT=()=>{kgOpen=!kgOpen;render()};
+window.kgSet=(k,v)=>{kgF[k]=v;if(k==='ty')render()};
+window.kgSave=async()=>{if(!kSp(me))return;const f={...kgF};f.msg=String(f.msg||'').trim().slice(0,200);f.hint=String(f.hint||'').trim().slice(0,60);if(!String(f.v).trim())return alert('조건 값을 적어 주세요');if(f.ty==='hour'&&String(f.v2).trim()==='')return alert('끝 시각도 적어 주세요');if(!f.msg)return alert('찾았을 때 보여줄 말을 적어 주세요');
+await set(ref(db,ROOT+'/kegg/'+NOW()),{by:me,ty:f.ty,v:String(f.v).trim(),v2:String(f.v2||'').trim(),msg:f.msg,t:Math.max(0,Math.min(50,+f.t||0)),hint:f.hint,at:NOW()});kgF={ty:'aff',v:'',v2:'',msg:'',t:0,hint:''};toast('비밀을 숨겨 뒀어요 🐾');render()};
+window.kgDel=async id=>{if(!kSp(me))return;if(!confirm('이 비밀을 지울까요?'))return;await set(ref(db,ROOT+'/kegg/'+id),null)};
+function kgPublic(){const E=kgMine(),F=D.kfound||{},mine=F[me]||{},found=id=>Object.keys(F).filter(n=>(F[n]||{})[id]).length;if(!E.length)return'';
+const hints=E.filter(([id,e])=>e.hint).map(([id,e])=>`<div class="sm">· 소문: ${esc(e.hint)}${mine[id]?' <b style="color:#69db7c">찾음</b>':''}${found(id)?` · ${found(id)}명이 찾았대요`:''}</div>`).join('');
+return`<div class="q" style="margin-top:6px">케로에게 숨겨진 비밀 ${E.length}개 · 내가 찾은 것 ${E.filter(([id])=>mine[id]).length}개</div>${hints}`}
+function kgEditor(){if(!kSp(me))return'';if(!kgOpen)return`<div style="margin-top:8px">${btn('🐾 케로 집사 비밀 공방','kgT()',0,'g')}</div>`;const f=kgF,E=kgMine();
+return`<div class="kge"><div class="t" style="margin-top:4px">🐾 비밀 공방 <span class="sm">· 케로 집사만 보여요</span></div><div class="sm">조건을 정해 비밀을 숨겨 두면, 누군가 그 조건으로 케로를 쓰다듬을 때 한 번 열려요. 운영자 화면에는 나오지 않아요.</div>
+<select onchange="kgSet('ty',this.value)" style="margin-top:6px">${Object.entries(KTY).map(([k,n])=>`<option value="${k}" ${f.ty===k?'selected':''}>${n}</option>`).join('')}</select>
+<div class="g2" style="flex-wrap:nowrap"><input data-keep="1" placeholder="${f.ty==='hour'?'시작 시 (0~23)':f.ty==='date'?'MM-DD':f.ty==='name'?'이름':'숫자'}" value="${esc(f.v)}" oninput="kgSet('v',this.value)">${f.ty==='hour'?`<input data-keep="1" placeholder="끝 시 (0~23)" value="${esc(f.v2)}" oninput="kgSet('v2',this.value)">`:''}</div>
+<textarea data-keep="1" rows="2" maxlength="200" placeholder="찾았을 때 보여줄 케로의 말 (예: 사실 케로는 오이를 무서워해요)" oninput="kgSet('msg',this.value)">${esc(f.msg)}</textarea>
+<input data-keep="1" maxlength="60" placeholder="공개 소문 (선택 · 모두에게 보이는 힌트)" value="${esc(f.hint)}" oninput="kgSet('hint',this.value)">
+<div class="xtb">${[0,10,30,50].map(v=>`<button class="${+f.t===v?'on':''}" onclick="kgSet('t',${v});render()">${v?'+'+v+' 달란트':'선물 없음'}</button>`).join('')}</div>
+${btn('비밀 숨기기','kgSave()',0,'p')}
+${E.length?`<div class="sm" style="margin-top:8px">숨겨 둔 비밀</div>`+E.map(([id,e])=>`<div class="xnt"><b>${esc(KTY[e.ty]||e.ty)}: ${esc(e.v)}${e.ty==='hour'?'~'+esc(e.v2):''}</b> · ${esc(e.by)}${e.t?' · +'+e.t:''}<div>${esc(e.msg)}</div>${e.hint?`<div class="sm">소문: ${esc(e.hint)}</div>`:''}<div class="sm">${Object.keys(D.kfound||{}).filter(n=>(D.kfound[n]||{})[id]).length}명 찾음 <span style="text-decoration:underline;cursor:pointer" onclick="kgDel('${id}')">지우기</span></div></div>`).join(''):''}
+<div style="margin-top:6px">${btn('닫기','kgT()',0,'g')}</div></div>`}
+
 function keroCard(){const el=$('keroc');if(!el)return;if(!ISO||!me){el.style.display='none';return}el.style.display='';const a=keroAff(me),o=(D.kero||{})[me]||{},cnt=o.d===kday()?(o.c||0):0,nx=KERO_LV.find(x=>x[0]>a),rk=Object.entries(D.kero||{}).filter(([n])=>D.users[n]).sort((x,y)=>(y[1].a||0)-(x[1].a||0)).slice(0,5);
 const h=`<div class="t">🐈 케로</div><div class="sm">물결마을 모닥불 근처를 맴도는 치즈 고양이. 사람 곁에 있고 싶은데 겁이 많아서, 살금살금 다가왔다가 깜짝 놀라 숨기를 반복해요. 친해질수록 더 가까이 오고 오래 머물러요.</div>
-<div class="q" style="margin-top:6px">내 호감도 <b>${a}</b> · ${keroLvN(a)}${nx?` · 다음 단계까지 ${nx[0]-a}`:''}<br><span class="sm">모닥불에서 케로를 누르면 +1 · 오늘 ${cnt}/${kSp(me)==='b'?20:10}번</span></div>${rk.length?`<div class="sm" style="margin-top:6px">케로랑 친한 사람: ${rk.map(([n,v],i)=>`${i+1}. ${esc(n)} ${v.a||0}`).join(' · ')}</div>`:''}`;if(el.innerHTML!==h)el.innerHTML=h}
+<div class="q" style="margin-top:6px">내 호감도 <b>${a}</b> · ${keroLvN(a)}${nx?` · 다음 단계까지 ${nx[0]-a}`:''}<br><span class="sm">모닥불에서 케로를 누르면 +1 · 오늘 ${cnt}/${kSp(me)==='b'?20:10}번</span></div>${rk.length?`<div class="sm" style="margin-top:6px">케로랑 친한 사람: ${rk.map(([n,v],i)=>`${i+1}. ${esc(n)} ${v.a||0}`).join(' · ')}</div>`:''}${kgPublic()}${kgEditor()}`;if(el.innerHTML!==h)el.innerHTML=h}
 
 
 /* ===== 한 줄 상황 요약 ===== */
