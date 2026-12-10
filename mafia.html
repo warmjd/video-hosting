@@ -765,9 +765,10 @@ if(!g||g.phase==='lobby')return`[${RNM()} 마피아] 참가 신청 받는 중\n�
 if(g.phase==='end')return`[${RNM()} 마피아] 게임 종료\n${stripE(g.winner||'')}`;
 const d=g.day,dl=hm(g.deadline),lt=(()=>{const m=Math.max(0,Math.round((g.deadline-NOW())/6e4)),h=m/60|0;return h?h+'시간 '+(m%60)+'분':m+'분'})(),
 dead=Object.keys(g.roles).filter(x=>!g.alive[x]).map(x=>{const ex=Object.values(g.ex||{}).includes(x);return x+(ex?'(추방)':'(밤)')}),
+nv=(()=>{try{const w=rmdWho(g)||[];return w.length?`\n아직 ${g.phase==='trial'?'찬반':'투표'} 안 한 사람 ${w.length}명: ${w.join(', ')}`:`\n모두 ${g.phase==='trial'?'찬반':'투표'} 완료!`}catch(e){return''}})(),
 ppl=`생존 ${al(g).length}명: ${al(g).join(', ')}${dead.length?`\n사망 ${dead.length}명: ${dead.join(', ')}`:''}`;
-if(g.phase==='vote'){const r=RES(g,d-1);return`[${RNM()} 마피아] ${d}일차 낮이 밝았어요\n${d>1?(r.kl?'간밤에 '+r.kl+'님이 사망했어요':'간밤엔 아무도 죽지 않았어요')+'\n':''}추방 투표 마감 ${dl} (${lt} 남음)\n${ppl}`}
-if(g.phase==='trial')return`[${RNM()} 마피아] ${d}일차 재판\n재판 대상: ${g.def}\n최후 변론을 듣고 찬반 투표해 주세요\n마감 ${dl} (${lt} 남음)\n${ppl}`;
+if(g.phase==='vote'){const r=RES(g,d-1);return`[${RNM()} 마피아] ${d}일차 낮이 밝았어요\n${d>1?(r.kl?'간밤에 '+r.kl+'님이 사망했어요':'간밤엔 아무도 죽지 않았어요')+'\n':''}추방 투표 마감 ${dl} (${lt} 남음)${nv}\n${ppl}`}
+if(g.phase==='trial')return`[${RNM()} 마피아] ${d}일차 재판\n재판 대상: ${g.def}\n최후 변론을 듣고 찬반 투표해 주세요\n마감 ${dl} (${lt} 남음)${nv}\n${ppl}`;
 const r=RES(g,d);return`[${RNM()} 마피아] ${d}일차 밤이 됐어요\n${r.ex?r.ex.n+'님이 추방됐어요 ('+(r.ex.maf?'마피아였어요':'마피아가 아니었어요')+')\n':'오늘은 추방이 없었어요\n'}능력자는 ${dl}까지 행동해 주세요 (${lt} 남음)\n${ppl}`}
 
 /* ===== 아침·밤 발표 · 유언 · 그날 밤 무슨 일이 ===== */
