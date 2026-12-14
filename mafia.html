@@ -4479,7 +4479,7 @@ function holdEnd(){if(!holdOn)return;holdOn=false;clearTimeout(holdT);render()}
 window.holdStart=holdStart;['pointerup','pointercancel','touchend','touchcancel','blur'].forEach(ev=>window.addEventListener(ev,holdEnd));
 document.addEventListener('visibilitychange',holdEnd);
 const fakeMates=g=>{const k=Math.max(0,Object.values(g.roles).filter(isM).length-1),others=Object.keys(g.roles).filter(n=>n!==me),dm=others.filter(n=>!g.alive[n]&&isM(g.roles[n])),rk=others.filter(n=>g.alive[n]).sort((a,b)=>sRand(g,'r'+a)-sRand(g,'r'+b));return[...dm,...rk].slice(0,k)};
-const sRand=(g,k)=>{let h=0;const t=(g.sid||0)+':'+me+':'+k;for(const c of t)h=(h*33+c.codePointAt(0))>>>0;return h};
+const sRand=(g,k)=>{let h=2166136261;const t=k+'|'+me+'|'+(g.sid||0);for(const c of t){h^=c.codePointAt(0);h=Math.imul(h,16777619)}h^=h>>>16;h=Math.imul(h,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;return h>>>0};
 function fakeDesc(g,p,fr){const ns=Object.keys(g.roles).filter(n=>n!==p),R=k=>sRand(g,k);let t=RD[fr]||'';
 if(fr==='citizen')t+='\n🎯 비밀 미션: '+Object.values(MIS)[R('m')%4]+' (성공하면 +15달란트)';
 if(fr==='witness'){const x=ns[R('w')%ns.length]||'';t+='\n🔎 힌트: 마피아 팀 중 한 명의 이름은 「'+cho(x)+'」으로 시작해요'}
