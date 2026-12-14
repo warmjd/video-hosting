@@ -881,11 +881,14 @@ h+=`<div class="yard"><div class="yh"><b>${esc(yardSel)}</b><span>주민 ${mem.l
 ${me?`<div class="plzbar"><input id="ydIn" data-keep="1" maxlength="40" placeholder="${esc(yardSel)}에 한 줄 남기기"><button class="p" onclick="yardWrite()">남기기</button></div>`:''}</div>`}
 el.innerHTML=h;const nx=[...Object.values(D.shout||{}).map(q=>q&&q.t+10000),...Object.values(D.poke||{}).map(q=>q&&q.t+4000)].filter(t=>t&&t>NOW());if(nx.length){clearTimeout(plazaRender._t);plazaRender._t=setTimeout(()=>plazaRender(G()),Math.min(...nx)-NOW()+100)}}
 /* 관람석: 죽은 사람·관전자끼리만 보이는 반응 */
+/* 관전자 이름: 다른 마을 사람은 이름 대신 인원수만 (SPEC_HIDE_OTHER=false로 바꾸면 다시 이름 보임) */
+const SPEC_HIDE_OTHER=true;
+function specNames(L){if(!L.length)return'';if(!SPEC_HIDE_OTHER)return' · '+L.map(esc).join(', ');const vn=RNM(),mine=L.filter(n=>(D.vil||{})[n]===vn||(ISO&&isMem(n))),oth=L.length-mine.length;return(mine.length?' · '+mine.map(esc).join(', '):'')+(oth?` · 다른 마을 ${oth}명`:'')}
 const CHEER=['👏','😱','😂','🤔','🔥','💀'],seatOK=g=>me&&liveG(g)&&!(g.roles[me]&&g.alive[me]);
 window.cheer=e=>{if(!seatOK(G()))return;set(ref(db,ROOT+'/cheer/'+me),{e,t:NOW()});setTimeout(()=>seatRender(G()),4200)};
 function seatRender(g){const el=$('seat'),fx=$('chf');if(!el)return;const W=onl().filter(n=>{const q=D.pres[n];return q.st==='구경 중'||q.st==='관람 중'});
 if(!liveG(g)){el.innerHTML='';if(fx)fx.innerHTML='';return}
-el.innerHTML=`<div class="seat"><span>👀 ${W.length}명 구경 중${W.length?' · '+W.map(esc).join(', '):''}</span>${seatOK(g)?`<div class="seatb">${CHEER.map(e=>`<button class="g ke" onclick="cheer('${e}')">${e}</button>`).join('')}</div><div class="sm" style="margin-top:4px">관람석 반응은 죽은 사람·관전자끼리만 보여요</div>`:''}</div>`;
+el.innerHTML=`<div class="seat"><span>👀 ${W.length}명 구경 중${specNames(W)}</span>${seatOK(g)?`<div class="seatb">${CHEER.map(e=>`<button class="g ke" onclick="cheer('${e}')">${e}</button>`).join('')}</div><div class="sm" style="margin-top:4px">관람석 반응은 죽은 사람·관전자끼리만 보여요</div>`:''}</div>`;
 if(fx)fx.innerHTML=seatOK(g)?Object.entries(D.cheer||{}).filter(([f,q])=>q&&fresh(q.t,4000)).map(([f,q],i)=>`<span class="chr ke" style="left:${10+((f.charCodeAt(0)*37+i*23)%80)}%">${q.e}<small>${esc(f)}</small></span>`).join(''):''}
 
 /* ===== 게임 달력 · 지난 판 기록 ===== */
@@ -4836,7 +4839,7 @@ const P0=Object.keys(g.roles),A=P0.filter(n=>g.alive[n]),X=P0.filter(n=>!g.alive
 if(g.phase==='vote'){const V=D.votes[d]||{},ok=A.filter(n=>V[n]),no=A.filter(n=>!V[n]);h+=grp('아직 투표 안 함',no.map(n=>chip(n,'no',lab(n))),'noh')+grp('투표 완료',ok.map(n=>chip(n,'ok',lab(n))),'okh')}
 else if(g.phase==='trial'&&g.def){const F=D.fv[d]||{},B=A.filter(n=>n!==g.def),ok=B.filter(n=>F[n]),no=B.filter(n=>!F[n]);h+=(g.def?grp('재판 대상',[chip(g.def,'def',lab(g.def))],'defh'):'')+grp('아직 찬반 안 함',no.map(n=>chip(n,'no',lab(n))),'noh')+grp('찬반 완료',ok.map(n=>chip(n,'ok',lab(n))),'okh')}
 else h+=grp(g.phase==='end'?'끝까지 살아남음':'생존',A.map(n=>chip(n,'al',lab(n))),'alh',g.phase==='night'?'밤에는 누가 행동했는지 비밀이에요':g.phase==='trial'?'동률이라 오늘은 재판이 없어요':'');
-h+=grp('사망',X.map(n=>chip(n,'d',lab(n))),'dh');if(S.length)h+=`<div class="plsp">관전 ${S.length}명 · ${S.map(esc).join(', ')}</div>`;return h})();
+h+=grp('사망',X.map(n=>chip(n,'d',lab(n))),'dh');if(S.length)h+=`<div class="plsp">관전 ${S.length}명${specNames(S)}</div>`;return h})();
 $('talkEmpty').style.display=$('bd').style.display==='none'?'':'none';navBadge(g,p);$('lg').innerHTML=g&&g.log?(()=>{const L=[...g.log].reverse();return(lgAll?L:L.slice(0,4)).map(x=>`<div class="${lgc(x)}">${x}</div>`).join('')+(L.length>4?btn(lgAll?'접기':'이전 기록 '+(L.length-4)+'개 더 보기','lgMore()',0,'g more'):'')})():'<div class="sm">게임이 시작되면 기록이 쌓여요</div>';if($('ov').classList.contains('op'))rulesRender();bgmPick();sndUpd();if(!document.body.classList.contains('tx')||1)deE(document.querySelector('.w'))}
 const ERS='[\\p{Extended_Pictographic}\\u{1F1E6}-\\u{1F1FF}][\\u{FE0F}\\u{20E3}\\u{200D}\\u{1F3FB}-\\u{1F3FF}\\p{Extended_Pictographic}]*\\s?',ER1=new RegExp(ERS,'u'),ERG=new RegExp(ERS,'gu');
 function deE(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||p.closest('svg,.ke,.nav,.rcd .e,.wins b,input,textarea,option'))return 2;return ER1.test(n.nodeValue)?1:2}});const a=[];while(w.nextNode())a.push(w.currentNode);
