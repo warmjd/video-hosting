@@ -4115,6 +4115,7 @@ let ambT=null;function startAmbient(){if(ambT)return;setTimeout(walkNPC,2500);am
 let sceneKey='';
 function ringRender(g,p){const el=$('ring');if(!el.dataset.init){el.dataset.init=1;el.innerHTML=`<div class="scene"><svg id="sbg" viewBox="0 0 400 340"></svg><svg id="sfg" viewBox="0 0 400 340"></svg><svg id="sfx" viewBox="0 0 400 340"><g id="swx"></g><g id="snpc"></g></svg><div id="chf"></div></div>`;startAmbient()}
 const mode=skyMode(g),wt=weatherNow(),lv=cLv(cTotal()),key=mode+wt+lv+(document.body.classList.contains('xmas')?xmKey():'');if(key!==sceneKey){sceneKey=key;$('sbg').innerHTML=bgSVG(mode,wt,lv)+(document.body.classList.contains('xmas')?xmScene(mode):'');$('swx').innerHTML=fxSVG(mode,wt)}
+if(lrOn()){lrRing();return}
 const has=g&&g.roles&&g.phase!=='lobby',names=has?Object.keys(g.roles):Object.keys(D.entries||{}).filter(n=>D.users[n]);
 const spec=has&&(g.phase==='end'||(p&&ghP(g,p))),n=names.length;
 const two=n>10,mO=two?Math.ceil(n*.6):n,pos={},NMS=[],MP=has?myPick(g,p):null;const arr=names.map((x,i)=>{const inr=two&&i>=mO,k=inr?i-mO:i,m=inr?n-mO:mO,a=-Math.PI/2+(two&&!inr?Math.PI/m:0)+k*2*Math.PI/m,px=200+(inr?100:two?172:158)*Math.cos(a),py=(two?222:226)+(inr?52:two?96:84)*Math.sin(a),sc=(0.86+0.16*Math.sin(a))*(two?.74:1),dead=has&&!g.alive[x],h=hs(x);
@@ -4644,13 +4645,13 @@ setInterval(()=>{try{schMigrate()}catch(e){}},5000);
 function schNote(){const el=$('schn');if(!el)return;const off=localStorage.getItem('m1_sch2')==='1'||NOW()>Date.UTC(2026,11,22,15);if(off||!me){el.style.display='none';return}el.style.display='';const h=`<div class="t">🕗 시간표가 바뀌었어요</div><div class="sch"><div><b>낮 투표</b><span>아침 9시 ~ 저녁 8시</span></div><div><b>재판</b><span>~ 밤 10시 반</span></div><div><b>밤</b><span>~ 아침 9시</span></div></div><div class="sm">모두 투표하면 재판이 바로 시작돼서 변론 시간이 길어져요. 마감 시각은 그대로예요.</div><button class="g" style="margin-top:8px;width:100%" onclick="localStorage.setItem('m1_sch2','1');schNote()">확인했어요</button>`;if(el.innerHTML!==h)el.innerHTML=h}
 window.schNote=schNote;
 let lbOpen=false;window.lbT=()=>{lbOpen=!lbOpen;render()};
-function rovRender(g,p){const el=$('rov');if(!el)return;let h='';const lob=!g||g.phase==='lobby';
+function rovRender(g,p){const el=$('rov');if(!el)return;if(lrOn()){const[h,ht]=lrRov();if(el.innerHTML!==h)el.innerHTML=h;const tr=$('rtr');if(tr&&tr.innerHTML)tr.innerHTML='';const t=$('rovt');if(t&&t.innerHTML!==ht)t.innerHTML=ht;return}let h='';const lob=!g||g.phase==='lobby';
 const mp=!lob&&myPick(g,p);let th='';if(mp&&g.phase==='trial'){const v=mp.fv;th=`<div class="rovf"><div class="rft">⚖️ <b>${esc(g.def)}</b> 추방할까요?</div><div class="rfb"><button class="${v==='y'?'on y':''}" onclick="fv('y')">👍 추방 찬성</button><button class="${v==='n'?'on n':''}" onclick="fv('n')">👎 추방 반대</button></div><div class="rfs">${v?'눌렀어요 · 마감 전까지 바꿀 수 있어요':'아직 안 눌렀어요'}</div></div>`}else if(mp)h=`<div class="rovp${mp.n?'':' none'}"><span>${mp.lab}</span><b>${mp.n?esc(mp.n):'아직 없음 · 캐릭터를 눌러 고르기'}</b></div>`;
 if(p&&lob){const on=D.entries&&D.entries[p],cnt=Object.keys(D.entries||{}).filter(n=>D.users[n]).length,mn=cfgCheck(CF(),0).min;h=`<div class="rovb"><span>${cnt} / ${mn}명${cnt>=mn?' · 시작 가능':''}</span><button class="${on?'g':'p'}" onclick="applyG()">${on?(autoOn(p)?'이번 판만 빠지기':'신청 완료 ✓ 취소'):'참가 신청하기'}</button></div>`}
 if(!th&&p&&p===me&&g&&g.roles&&g.roles[p]&&!g.alive[p]&&['vote','trial','night'].includes(g.phase))th=`<div class="rovf ghf"><div class="rft">👻 판이 끝날 때까지 잠깐 쉬어 가요</div><button class="p" onclick="ghostFish()" style="width:100%;margin:0">👻 물결마을에서 쉬다 오기</button><div class="rfs">물결마을 낚시터가 새 탭으로 열려요 · 한 판에 한 번, 10분만</div></div>`;
 if(el.innerHTML!==h)el.innerHTML=h;const tr=$('rtr');if(tr&&tr.innerHTML!==th)tr.innerHTML=th;const t=$('rovt');if(t){const ht=(p&&g&&g.roles&&g.alive[p]&&ringActs().length)?`<div class="rovh">캐릭터를 눌러 바로 ${g.phase==='vote'?'투표':'선택'}할 수 있어요</div>`:'';if(t.innerHTML!==ht)t.innerHTML=ht}}
 function ringActs(n){const A=$('act');if(!A||A.style.display==='none')return[];return[...A.querySelectorAll('button[onclick]')].filter(b=>{const o=b.getAttribute('onclick')||'';return/^(vote|act|fvote|actF|steal|witness|rpPub|pick)/.test(o)&&(!n||o.includes(`'${n}'`))&&!b.disabled})}
-function ringTap(n){const bs=ringActs(n);if(!bs.length){const p=P();if(n&&n!==p)toast(n+'님');return}
+function ringTap(n){if(lrOn())return lrTap(n);const bs=ringActs(n);if(!bs.length){const p=P();if(n&&n!==p)toast(n+'님');return}
 if(bs.length===1){const o=bs[0].getAttribute('onclick')||'';bs[0].click();toast(o.startsWith('vote')?n+'님에게 투표했어요':n+'님을 골랐어요');return}
 const lab=b=>{let e=b.parentElement;while(e&&e.id!=='act'){let q=e.previousElementSibling;while(q){if(q.classList&&q.classList.contains('t'))return q.textContent.replace(/\(현재.*$/,'').trim();q=q.previousElementSibling}e=e.parentElement}return'선택'};
 let sh=$('rsheet');if(!sh){sh=document.createElement('div');sh.id='rsheet';document.body.appendChild(sh)}window._rsb=bs;sh.innerHTML=`<div class="rsb" onclick="event.stopPropagation()"><div class="t">${esc(n)}님에게</div>${bs.map((b,i)=>`<button class="p" onclick="_rsb[${i}].click();rsClose()">${esc(lab(b))}</button>`).join('')}<button class="g" onclick="rsClose()">닫기</button></div>`;sh.onclick=rsClose;sh.classList.add('op')}
@@ -4771,6 +4772,35 @@ h+=`<div class="lrw"><small>${r.win==='l'?'라이어 승리':'시민 승리'}</s
 <div class="lrl">${pl.map(p=>`<div class="${p===L.liar?'lr':''}"><b>${esc(p)}${p===L.liar?' (라이어)':''}</b><span>${esc(D1[p]||'-')}</span><span>${esc(D2[p]||'-')}</span><small>${t.cnt[p]||0}표${V[p]?' · → '+esc(V[p]):''}</small></div>`).join('')}</div>
 <div class="g2" style="margin-top:8px">${btn('결과 카톡 복사','lrNotice()',0,'g')}${inGame()?'':btn('새 판 모집','lrNew()',0,'p')}</div>`}
 if(el.innerHTML!==h)el.innerHTML=h}
+/* 라이어 게임 · 모닥불 말풍선 장면 */
+function lrOn(){const L=LRD();return!!(ISO&&me&&isMem(me)&&!inGame()&&(L.st==='play'||L.st==='end')&&lrPl(L).length)}
+const lrCut=(t,m)=>{t=String(t||'');const a=[...t];return a.length>m?a.slice(0,m).join('')+'…':t};
+const lrTW=t=>[...t].reduce((a,c)=>a+(/[ㄱ-힝]/.test(c)?12:6.6),0);
+function lrBub(t,o){o=o||{};const w=Math.max(34,Math.min(150,lrTW(t)+20)),y=o.y||-88,f=o.dim?'#c9cede':o.hot?'#ffe8a3':'#fff',st=o.hot?'#e0a800':'#1d2130';
+return`<g class="lrb" transform="translate(0 ${y})"><rect x="${(-w/2).toFixed(1)}" y="-17" width="${w.toFixed(1)}" height="25" rx="12.5" fill="${f}" stroke="${st}" stroke-width="2"/><path d="M-5 7.2L1 14L4 7.2" fill="${f}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/><rect x="-5.5" y="5" width="10" height="3.4" fill="${f}"/><text y="0.4" font-size="12.5" font-weight="800" text-anchor="middle" fill="#1d2130">${esc(t)}</text></g>`}
+function lrRing(){const L=LRD(),names=lrPl(L),n=names.length,ph=L.ph,end=L.st==='end',D1=(L.d||{}).d1||{},D2=(L.d||{}).d2||{},V=L.v||{},mv=V[me],res=L.res||{};
+const two=n>10,mO=two?Math.ceil(n*.6):n,pos={},NMS=[];
+const arr=names.map((x,i)=>{const inr=two&&i>=mO,k=inr?i-mO:i,m=inr?n-mO:mO,a=-Math.PI/2+(two&&!inr?Math.PI/m:0)+k*2*Math.PI/m,px=200+(inr?100:two?172:158)*Math.cos(a),py=(two?222:226)+(inr?52:two?96:84)*Math.sin(a),sc=(0.86+0.16*Math.sin(a))*(two?.74:1),h=hs(x);pos[x]=[px,py,sc];
+const eq=((D.profiles||{})[x]||{}).eq||{},isL=x===L.liar,stt=end?(((res.win==='l')===isL)?'win':'idle'):'idle',mk=!end&&ph==='v'&&mv===x;
+const tag=(end||ph==='g')&&isL?`<rect x="-30" y="-51" width="60" height="17" rx="8" fill="#c92a2a" stroke="#fff" stroke-opacity=".6"/><text x="0" y="-39" font-size="10" font-weight="900" text-anchor="middle" fill="#fff">라이어</text>`:'';
+const svg=(mk?`<g transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(${sc.toFixed(2)})"><ellipse class="mpk" cx="0" cy="1" rx="24" ry="7" fill="none" stroke="#ffd43b" stroke-width="2.5"/></g>`:'')+`<g class="rch" data-n="${esc(x)}" transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(${sc.toFixed(2)})">${avatar(x,chOf(x),eq,{state:stt,dl:(h%7)*.35,noName:1})}${tag}</g>`;
+let bt='',bo={};const last=D2[x]||D1[x];
+if(end)bt=isL?(L.gs!=null?'혹시… '+lrCut(L.gs,6)+'?':'들켰다…'):lrCut(last||'',9);
+else if(ph==='g')bt=isL?'제시어가… 음…':lrCut(last||'',9);
+else if(ph==='d1'||ph==='d2'){const cur=ph==='d1'?D1[x]:D2[x];if(cur)bt=lrCut(cur,9);else{bt=ph==='d2'&&D1[x]?lrCut(D1[x],9):'…';bo.dim=1}}
+else bt=lrCut(last||'…',9);
+if(end&&res.win==='l'&&isL)bt=L.gs!=null&&res.why.includes('맞혔')?'정답은 '+lrCut(L.w,6)+'!':'후후, 내가 라이어';
+if(isL&&(end||ph==='g'))bo.hot=1;
+NMS.push(`<g class="rch" data-n="${esc(x)}" transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(${sc.toFixed(2)})">${nameTag(x,eq,false,false)}${bt?lrBub(bt,bo):''}${mk?`<g transform="translate(26 -58)"><circle r="11" fill="#ffd43b" stroke="#fff" stroke-width="2.5"/><path d="M-5.5 0.5L-1.5 4.5L6 -4" fill="none" stroke="#2b1d00" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g>`:''}</g>`);return[py,svg]});
+try{keroInit(pos)}catch(e){}
+$('sfg').innerHTML=`<g transform="translate(10 4)">${campfire()}</g>${arr.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')}${NMS.sort((a,b)=>0).join('')}`}
+function lrRov(){const L=LRD(),isL=L.liar===me,mine=lrPl(L).includes(me),end=L.st==='end';let h,ht='';
+if(end)h=`<div class="rovp"><span>라이어 게임 · ${(L.res||{}).win==='l'?'라이어 승리':'시민 승리'}</span><b>라이어 ${esc(L.liar)} · 제시어 ${esc(L.w)}</b></div>`;
+else h=`<div class="rovp"><span>라이어 게임 · ${LRPH[L.ph]}</span><b>${!mine?'주제 '+esc(L.cat):isL?'나는 라이어 · 주제 '+esc(L.cat):'제시어 '+esc(L.w)}</b></div>`;
+if(!end)ht=`<div class="rovh">${L.ph==='v'&&mine?'캐릭터를 눌러 라이어로 투표해요':'캐릭터를 누르면 설명을 크게 볼 수 있어요'}</div>`;return[h,ht]}
+function lrTap(n){const L=LRD(),pl=lrPl(L),i=pl.indexOf(n);if(i<0)return;
+if(L.st==='play'&&L.ph==='v'&&pl.includes(me)){if(n===me)return toast('나 자신에게는 투표할 수 없어요');lrVote(i);return toast(n+'님을 라이어로 찍었어요')}
+const d1=((L.d||{}).d1||{})[n],d2=((L.d||{}).d2||{})[n];toast(n+'님: '+(d1?'"'+d1+'"':'아직 설명 없음')+(d2?' / "'+d2+'"':''))}
 const TL_ON=false;function tlRender(g){const el=$('tlc');if(!el)return;if(!TL_ON||!me||!NOFISH()){el.style.display='none';return}el.style.display='';const T=TLD(),st=T.st||'lobby',kp=admin||isKp(me);
 if(document.activeElement&&document.activeElement.id==='tlg')return;
 let h=`<div class="t">그림 릴레이${T.loc?' <span class="xdd">혼자 연습 중 · 나만 보여요</span>':''}</div>`,key=T.loc?'loc':'';
