@@ -4741,6 +4741,7 @@ if(r&&r.committed&&r.snapshot.val()===sid){const who=E.res.win==='l'?[E.liar]:lr
 }catch(e){console.error(e)}lrBusy=0}
 setInterval(()=>{try{lrTick()}catch(e){}},5000);
 window.lrJoin=async v=>{if(!me||!isMem(me))return;if(LRD().st==='play')return;await set(ref(db,ROOT+'/lr/ent/'+me),v?NOW():null)};
+window.lrForce=async i=>{if(!(admin||isKp(me)))return;const L=LRD();if(L.st==='play')return;const ms=Object.keys(D.users).filter(n=>isMem(n)&&!D.users[n].bot).sort(),n=ms[i];if(!n)return;await set(ref(db,ROOT+'/lr/ent/'+n),(L.ent||{})[n]?null:NOW())};
 window.lrStart=async()=>{const L=LRD(),ns=Object.keys(L.ent||{}).filter(n=>D.users[n]&&isMem(n));if(inGame())return alert('마피아 게임이 끝난 뒤에 시작할 수 있어요');if(ns.length<3)return alert('3명 이상 모여야 시작할 수 있어요');if(!confirm(ns.length+'명으로 라이어 게임을 시작할까요?\n설명 1 → 설명 2 → 투표 순서로 하루 동안 진행돼요.'))return;
 const cats=Object.keys(LRW),cat=cats[Math.random()*cats.length|0],ws=LRW[cat],w=ws[Math.random()*ws.length|0],pl=[...ns].sort(()=>Math.random()-.5),liar=pl[Math.random()*pl.length|0],now=NOW();
 await runTransaction(ref(db,ROOT+'/lr'),c=>{c=c||{};if(c.st==='play')return;return{st:'play',ent:c.ent||{},sid:now,pl,cat,w,liar,ph:'d1',dl:slowAt(LRH.d1,now),d:{},v:{},at:now}});lrIn='';lrGs=''};
@@ -4763,7 +4764,7 @@ h+=`<div class="sm"><b>라이어 1명</b>만 제시어를 몰라요. 한 줄 설
 <div class="lrs"><div><b>설명 1</b><span>~ 오후 2시</span></div><div><b>설명 2</b><span>~ 저녁 7시</span></div><div><b>투표</b><span>~ 밤 10시</span></div></div>
 <div class="sm">모두 내면 바로 다음 단계로 넘어가요 · 시민 승리 +${LRP.c} · 라이어 승리 +${LRP.l}달란트</div>
 ${L.last?`<div class="sm" style="margin-top:4px">지난 판: 라이어 ${esc(L.last.liar)} · 제시어 ${esc(L.last.w)} · ${L.last.win==='l'?'라이어 승리':'시민 승리'}</div>`:''}
-<div class="q">참가 ${ent.length}명${ent.length?' · '+ent.map(esc).join(', '):''}</div>${btn(j?'참가 취소':'참가하기',`lrJoin(${j?0:1})`,0,j?'g':'p')}${(kp||j)&&ent.length>=3?btn(ent.length+'명으로 시작','lrStart()',0,'p'):'<div class="sm" style="margin-top:6px">3명 이상 모이면 시작할 수 있어요</div>'}`}
+<div class="q">참가 ${ent.length}명${ent.length?' · '+ent.map(esc).join(', '):''}</div>${btn(j?'참가 취소':'참가하기',`lrJoin(${j?0:1})`,0,j?'g':'p')}${(kp||j)&&ent.length>=3?btn(ent.length+'명으로 시작','lrStart()',0,'p'):'<div class="sm" style="margin-top:6px">3명 이상 모이면 시작할 수 있어요</div>'}${kp?`<div class="q" style="margin-top:10px">참가 관리 (마을지기) · 눌러서 넣기/빼기</div><div class="lrv">${Object.keys(D.users).filter(n=>isMem(n)&&!D.users[n].bot).sort().map((n,i)=>btn(esc(n)+((L.ent||{})[n]?' ✓':''),`lrForce(${i})`,!!(L.ent||{})[n],'g')).join('')}</div>`:''}`}
 else if(st==='play'){const pl=lrPl(L),mine=pl.includes(me),isL=L.liar===me,ph=L.ph;
 h+=`<div class="lrph"><b>${LRPH[ph]}</b> · ${hm(L.dl)}까지</div>`;
 h+=mine?(isL?`<div class="lrw"><small>당신은 라이어예요 (나만 보여요)</small><b>주제: ${esc(L.cat)}</b><span>제시어는 몰라요. 남들 설명을 보고 아는 척하세요</span></div>`:`<div class="lrw"><small>주제 ${esc(L.cat)} · 제시어 (나만 보여요)</small><b>${esc(L.w)}</b><span>제시어를 직접 말하지 말고, 라이어가 못 알아채게 설명해요</span></div>`):`<div class="lrw"><small>구경 중</small><b>주제: ${esc(L.cat)}</b></div>`;
