@@ -1958,7 +1958,8 @@ if(newH.length){await runTransaction(ref(db,DBB+'/profiles/'+me),c=>{c=c||{t:0,o
 /* ===== 낚싯대 · 찌 그리기 (성능 차이 없음 · 모양과 효과만) ===== */
 const GFTIP={skull:[".www.","wkwkw","wwwww",".w.w."],orb:[".o.","ooo",".o."],heart:["o.o","ooo",".o."],star:["..o..",".ooo.","ooooo",".o.o."],flower:[".o.","ooo",".o."],gem:[".o.","ooo","ooo",".o."],trident:["o.o.o","ooooo","..o.."],bolt:["..o",".o.","ooo",".o.","o.."],flame:[".o.","ooo","ooo",".o."],planet:["..o..","ooooo","..o.."],leaf:["..o",".oo","oo.","o.."]};
 const hexA2=(h,a)=>{h=h.replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
-function gfRodDraw(x,x1,y1,x2,y2,it,t,lx,ly){const v=it&&it.v,col=v?v.col:['#6a5a7a'],fx=v&&v.fx||{},n=8;
+function gfRodDraw(x,x1,y1,x2,y2,it,t,lx,ly){if(![x1,y1,x2,y2].every(isFinite))return;x.save();try{gfRodDraw0(x,x1,y1,x2,y2,it,t,lx,ly)}catch(e){}finally{x.restore()}}
+function gfRodDraw0(x,x1,y1,x2,y2,it,t,lx,ly){const v=it&&it.v,col=v?v.col:['#6a5a7a'],fx=v&&v.fx||{},n=8;
 if(fx.glow){x.save();x.globalCompositeOperation='lighter';x.strokeStyle=hexA2(fx.glow,.35+.15*Math.sin(t*3));x.lineWidth=4;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.restore()}
 x.lineWidth=1.7;for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n;let c=col[i%col.length];if(fx.rb)c=`hsl(${(t*80+i*40)%360},90%,70%)`;x.strokeStyle=c;x.beginPath();x.moveTo(x1+(x2-x1)*a,y1+(y2-y1)*a);x.lineTo(x1+(x2-x1)*b,y1+(y2-y1)*b);x.stroke()}x.lineWidth=1;
 if(fx.tip&&GFTIP[fx.tip]){const p=GFTIP[fx.tip],w=p[0].length,h=p.length;p.forEach((r,yy)=>{for(let xx=0;xx<r.length;xx++){if(r[xx]==='.')continue;x.fillStyle=r[xx]==='k'?'#202020':fx.tc||'#fff';x.fillRect(Math.round(x2-w/2+xx),Math.round(y2-h+yy),1,1)}})}
@@ -1967,7 +1968,8 @@ if(fx.trail){for(let k=0;k<3;k++){const p=(t*.8+k/3)%1;x.fillStyle=hexA2((fx.alo
 if(fx.bolt&&Math.sin(t*2.3)>.85){x.strokeStyle='rgba(255,240,120,.9)';x.beginPath();x.moveTo(x2,y2);x.lineTo(x2+3,y2-4);x.lineTo(x2-1,y2-7);x.lineTo(x2+2,y2-11);x.stroke()}}
 const gfBobC={};function gfBobImg(v){const k=JSON.stringify(v.rows)+JSON.stringify(v.pal);if(gfBobC[k])return gfBobC[k];const w=Math.max(...v.rows.map(r=>r.length)),h=v.rows.length,c=document.createElement('canvas');c.width=w+2;c.height=h+2;const x=c.getContext('2d');
 v.rows.forEach((r,yy)=>{for(let xx=0;xx<r.length;xx++){const cc=v.pal[r[xx]];if(!cc)continue;x.fillStyle='#1a1a2a';x.fillRect(xx,yy+1,3,1);x.fillRect(xx+1,yy,1,3)}});v.rows.forEach((r,yy)=>{for(let xx=0;xx<r.length;xx++){const cc=v.pal[r[xx]];if(cc){x.fillStyle=cc;x.fillRect(xx+1,yy+1,1,1)}}});return gfBobC[k]=c}
-function gfBobDraw(x,cx,cy,it,t,st){const v=it&&it.v;if(!v){x.fillStyle='#f4f4f4';x.fillRect(cx-2,cy-4,4,3);x.fillStyle='#e8556a';x.fillRect(cx-2,cy-1,4,3);return}
+function gfBobDraw(x,cx,cy,it,t,st){if(!isFinite(cx)||!isFinite(cy))return;x.save();try{gfBobDraw0(x,cx,cy,it,t,st)}catch(e){}finally{x.restore()}}
+function gfBobDraw0(x,cx,cy,it,t,st){const v=it&&it.v;if(!v){x.fillStyle='#f4f4f4';x.fillRect(cx-2,cy-4,4,3);x.fillStyle='#e8556a';x.fillRect(cx-2,cy-1,4,3);return}
 const fx=v.fx||{},tr=v.tier|0,im=gfBobImg(v),w=im.width,h=im.height,top=cy-h+2;
 if(fx.glow){const r=5+tr*2+Math.sin(t*3)*1.2;x.save();x.globalCompositeOperation='lighter';const g=x.createRadialGradient(cx,cy-h/2+2,0,cx,cy-h/2+2,r);g.addColorStop(0,hexA2(fx.glow,.5));g.addColorStop(1,hexA2(fx.glow,0));x.fillStyle=g;x.fillRect(cx-r,cy-h/2+2-r,r*2,r*2);x.restore()}
 if(fx.rays){x.save();x.translate(cx,cy-h/2+2);x.rotate(t*.6);x.strokeStyle=hexA2(fx.rays,.45);for(let i=0;i<8;i++){x.rotate(Math.PI/4);x.beginPath();x.moveTo(0,h/2+1);x.lineTo(0,h/2+4+tr);x.stroke()}x.restore()}
@@ -2070,7 +2072,7 @@ x.fillStyle='#1c1622';x.fillRect(78,wy-16,2,34);x.fillRect(74,wy-18,10,2);const 
 function gfWx(x,t,sp){const E=gfEnv(sp),wy=104;if(E.wx==='rain'){x.strokeStyle='rgba(170,190,230,.38)';x.beginPath();for(let oy=-720;oy<=480;oy+=240)GFRN.forEach(r=>{const yy=(r.y+t*r.v)%240-20+oy,xx=(r.x-t*r.v*.18)%360;const X=xx<-10?xx+360:xx;x.moveTo(X,yy);x.lineTo(X-2,yy+7)});x.stroke();for(let k=0;k<8;k++){const ph=(t*1.3+k*.37)%1,rx=(k*47+((t*1.3+k*.37)|0)*91)%320+10;x.strokeStyle=`rgba(190,210,240,${.35*(1-ph)})`;x.beginPath();x.ellipse(rx,wy+14+(k%4)*16,2+ph*7,.8+ph*2,0,0,6.3);x.stroke()}}
 else if(E.wx==='snow'){for(let oy=-690;oy<=460;oy+=230)GFSN.forEach(f=>{const yy=(f.y+t*f.v)%230-10+oy,xx=(f.x+Math.sin(t*.8+f.p)*8+340)%340;x.fillStyle='rgba(240,245,255,.8)';x.fillRect(xx,yy,1.6,1.6)})}
 else if(E.wx==='fog'){const g2=x.createLinearGradient(0,40,0,210);g2.addColorStop(0,'rgba(190,200,220,0)');g2.addColorStop(1,'rgba(190,200,220,.18)');x.fillStyle=g2;x.fillRect(0,40,340,170)}}
-function gfDraw(cv,t){const x=cv.getContext('2d'),W=cv.width,H=cv.height,s=W/340,ext=H/s-210,top=ext*.6;x.setTransform(s,0,0,s,0,top*s);x.imageSmoothingEnabled=false;const w=340,h=210,wy=104;
+function gfDraw(cv,t){const x=cv.getContext('2d'),W=cv.width,H=cv.height,s=W/340,ext=H/s-210,top=ext*.6;x.globalCompositeOperation='source-over';x.globalAlpha=1;x.filter='none';x.setTransform(s,0,0,s,0,top*s);x.imageSmoothingEnabled=false;const w=340,h=210,wy=104;
 gfBg(x,t,92,gfSpot);gfOthers(x,t);
 const av=gfAvatar(),py=wy+18-44+Math.sin(t*2)*1.5;x.save();x.globalAlpha=.78;if(av)x.drawImage(av,24,py,30,45);x.restore();
 const tipX=60,tipY=py+8,eqM=pfOf(me).eq||{},rodI=ITEM[eqM.rod],bobI=ITEM[eqM.bob];
