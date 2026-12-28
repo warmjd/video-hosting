@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>성경읽기표</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7a2231">
+<meta name="apple-mobile-web-app-title" content="성경읽기표">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=Jua&display=swap">
+<style>
+html,body{height:100%;margin:0}
+body{background:#7a2231;color:#fff4ea;font:16px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif}
+*{box-sizing:border-box}
+#gate{max-width:380px;margin:0 auto;padding:48px 22px 30px;display:flex;flex-direction:column;gap:12px}
+#gate h1{font:400 32px/1.1 Jua,sans-serif;margin:0;text-align:center}
+#gate .sub{text-align:center;margin:0 0 14px;opacity:.85;font-size:15px}
+#gate label{font-size:14px;font-weight:600;margin-bottom:-6px}
+#gate input,#gate select{font:inherit;height:50px;border:0;border-radius:12px;padding:0 14px;background:#fdfdfb;color:#231f20;width:100%}
+#gate button{font:400 19px Jua,sans-serif;height:54px;border:0;border-radius:14px;background:#fff04a;color:#231f20;margin-top:6px;cursor:pointer}
+#gate .sm{font-size:13px;opacity:.8;text-align:center}
+#msg{min-height:22px;text-align:center;color:#ffd0d6;font-size:14px}
+#vrow[hidden],#vin[hidden]{display:none!important}
+#app{position:fixed;inset:0;display:none}#app.on{display:block}
+#app iframe{width:100%;height:100%;border:0;display:block}
+#acc{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:5}#acc.on{display:flex}
+#acc div{background:#fdfdfb;color:#231f20;border-radius:16px 16px 0 0;width:min(100%,440px);padding:20px 20px calc(24px + env(safe-area-inset-bottom))}
+#acc h2{font:400 22px Jua,sans-serif;margin:0 0 4px}#acc p{margin:0 0 14px;font-size:15px}
+#acc button{display:block;width:100%;height:50px;border-radius:12px;border:1.5px solid #8a8583;background:#fff;font:600 16px inherit;margin-top:8px;color:#231f20}
+#acc button.k{background:#7a2231;color:#fff;border-color:#7a2231}
+</style></head><body>
+<div id="gate">
+  <h1>성경읽기표</h1>
+  <p class="sub">형광펜으로 칠하며 함께 읽어요</p>
+  <label for="nm">이름</label><input id="nm" maxlength="8" autocomplete="username" placeholder="이름 (1~8자)">
+  <label for="pin">비밀번호</label><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="숫자 4자리">
+  <div id="vrow" hidden style="display:flex;flex-direction:column;gap:12px"><label for="vsel">내 마을</label><select id="vsel"></select><input id="vin" maxlength="12" placeholder="마을 이름 직접 적기" hidden></div>
+  <button id="go">들어가기</button>
+  <div id="msg" role="status"></div>
+  <p class="sm">처음이면 이름과 비밀번호를 정하는 순간 계정이 만들어져요.<br>슬로우마피아 계정이 있으면 그대로 들어오면 돼요.</p>
+</div>
+<div id="app"><iframe id="bbif" title="성경읽기표"></iframe></div>
+<div id="acc" onclick="if(event.target===this)this.classList.remove('on')"><div><h2 id="accn"></h2><p id="accv"></p><button class="k" id="back">읽기표로 돌아가기</button><button id="out">로그아웃</button></div></div>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import{getDatabase,ref,set,onValue,runTransaction}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+const cfg={apiKey:"AIzaSyBk2bAqCq_SGeiPJUvoPTRMk0zk3psVewU",authDomain:"jowonu-107aa.firebaseapp.com",databaseURL:"https://jowonu-107aa-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"jowonu-107aa",storageBucket:"jowonu-107aa.firebasestorage.app",messagingSenderId:"332313627395",appId:"1:332313627395:web:eb5e98f35ff3070129f736"};
+const db=getDatabase(initializeApp(cfg)),DBB='m1',$=i=>document.getElementById(i);
+/* 슬로우마피아와 같은 계정·같은 저장 위치를 써요
+   m1/users/{이름}   계정 (읽기표로만 만든 계정은 bo:1)
+   m1/vil/{이름}     내 마을
+   m1/bible/{이름}   파트별 읽은 칸 4개 + 마지막 칠한 날 (마을에 공유)
+   m1/bibleS/{이름}  칠한 획 (본인만 불러와요) */
+const D={users:{},vil:{},bible:{},mem:{}},ISO_SEED=['조동명','꼬북린','은비땅'];let me=localStorage.getItem('m1_me')||'',loaded=0,bbSrv=null,bbSub='',sent='';
+async function H(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const isIso=n=>ISO_SEED.includes(n)||!!D.mem[n];
+let got=0;const need=4,ready=()=>{if(++got===need){loaded=1;boot()}};
+onValue(ref(db,DBB+'/users'),x=>{D.users=x.val()||{};if(!loaded)ready();else town()});
+onValue(ref(db,DBB+'/vil'),x=>{D.vil=x.val()||{};if(!loaded){ready();vils()}else town()});
+onValue(ref(db,DBB+'/bible'),x=>{D.bible=x.val()||{};if(!loaded)ready();else town()});
+onValue(ref(db,DBB+'/vr/물결마을/mem'),x=>{D.mem=x.val()||{};if(!loaded)ready();else town()});
+function vils(){const c={};Object.entries(D.vil).forEach(([n,v])=>{if(v&&v!=='물결마을'&&!isIso(n))c[v]=(c[v]||0)+1});const L=Object.keys(c).sort((a,b)=>c[b]-c[a]);if(!L.includes('원우마을'))L.unshift('원우마을');
+  $('vsel').innerHTML='<option value="">마을 고르기</option>'+L.map(v=>`<option>${v.replace(/[<>&"]/g,'')}</option>`).join('')+'<option value="__">직접 적기</option>'}
+$('vsel').onchange=()=>{$('vin').hidden=$('vsel').value!=='__'};
+$('nm').oninput=()=>{const n=$('nm').value.trim(),u=D.users[n];$('vrow').hidden=!n||!!(u&&D.vil[n]);$('go').textContent=n&&!u?'계정 만들고 들어가기':'들어가기'};
+const say=t=>{$('msg').textContent=t};
+$('go').onclick=async()=>{if(!loaded)return say('잠시만요, 불러오는 중이에요');const n=$('nm').value.trim(),p=$('pin').value.trim();
+  if(!/^[가-힣A-Za-z0-9]{1,8}$/.test(n))return say('이름은 한글·영문·숫자 1~8자예요');if(!/^\d{4}$/.test(p))return say('비밀번호는 숫자 4자리예요');
+  if(isIso(n))return say('이 이름은 쓸 수 없어요. 다른 이름으로 만들어 주세요');
+  let v=$('vsel').value==='__'?$('vin').value.trim().replace(/[.#$\[\]\/]/g,'').slice(0,12):$('vsel').value;
+  const u=D.users[n],h=await H(n+'|'+p+'|m1');
+  if(u){if(u.bot)return say('이 이름은 쓸 수 없어요');if(u.pin!==h)return say('비밀번호가 달라요');
+    if(u.rs){let np='';for(let i=0;i<3&&!/^\d{4}$/.test(np);i++){np=(prompt('비밀번호가 0000으로 초기화되어 있어요.\n앞으로 쓸 새 비밀번호 숫자 4자리를 정해 주세요')||'').trim();if(np==='0000')np=''}
+      if(/^\d{4}$/.test(np)){await set(ref(db,DBB+'/users/'+n+'/pin'),await H(n+'|'+np+'|m1'));await set(ref(db,DBB+'/users/'+n+'/rs'),null);alert('새 비밀번호로 바꿨어요')}}}
+  else{if(!v)return say('내 마을을 골라 주세요');if(v==='물결마을')return say('다른 마을 이름을 적어 주세요');await set(ref(db,DBB+'/users/'+n),{pin:h,bo:1})}
+  if(v&&!D.vil[n]&&v!=='물결마을')await set(ref(db,DBB+'/vil/'+n),v);
+  me=n;localStorage.setItem('m1_me',n);say('');open()};
+function boot(){if(me&&D.users[me]&&!isIso(me))open();else{me='';$('nm').focus()}}
+
+/* ---- 저장: 먼저 폰에, 연결되면 서버로 ---- */
+const bbDay=()=>new Date().toLocaleDateString('sv'),bbK=n=>'m1_bible_'+n;
+const bbLoc=n=>{try{return JSON.parse(localStorage.getItem(bbK(n)))||null}catch(e){return null}};
+const bbPut=(n,o)=>{try{localStorage.setItem(bbK(n),JSON.stringify(o))}catch(e){}};
+const bbFix=S=>({s:Array.isArray(S&&S.s)?S.s.filter(x=>x&&Array.isArray(x.p)):[],day:(S&&S.day)||''});
+function bbCur(){const L=bbLoc(me),sv=bbSrv;if(L&&(!sv||(L.u||0)>=(sv.u||0)))return bbFix(L.S);if(sv)return bbFix(sv.S);try{const v=JSON.parse(localStorage.getItem('hl-bible-v1'));if(v&&Array.isArray(v.s))return bbFix(v)}catch(e){}return{s:[],day:''}}
+async function bbPush(){const n=me,L=bbLoc(n);if(!n||!L||!L.dirty)return;const u=L.u;try{await set(ref(db,DBB+'/bibleS/'+n),{S:bbFix(L.S),u});await set(ref(db,DBB+'/bible/'+n),{p:(L.p||[0,0,0,0]).map(x=>Math.max(0,Math.min(180,x|0))),d:L.S.day||'',u});const L2=bbLoc(n);if(L2&&L2.u===u){L2.dirty=0;bbPut(n,L2)}}catch(e){}}
+onValue(ref(db,'.info/connected'),x=>{if(x.val())setTimeout(bbPush,500)});
+setInterval(()=>{if((bbLoc(me)||{}).dirty)bbPush()},15000);
+let srvReady=null;
+function watch(){if(bbSub===me)return srvReady;bbSub=me;bbSrv=null;const n=me;srvReady=new Promise(res=>{let first=1;onValue(ref(db,DBB+'/bibleS/'+n),x=>{if(n!==me)return;bbSrv=x.val();const L=bbLoc(n);
+  if(bbSrv&&(!L||(bbSrv.u||0)>(L.u||0)))bbPut(n,{S:bbFix(bbSrv.S),u:bbSrv.u,p:((D.bible||{})[n]||{}).p,dirty:0});else if(L&&L.dirty)bbPush();if(first){first=0;res()}})});setTimeout(()=>{},0);return srvReady}
+
+/* ---- 마을 모아 보기 데이터 (물결마을은 빼요) ---- */
+function V(){const B=D.bible||{},G={};Object.keys(B).forEach(n=>{const u=D.users[n];if(!u||u.bot||isIso(n))return;const v=D.vil[n]||'마을 미정';(G[v]=G[v]||[]).push(n)});
+  const myV=D.vil[me]||'마을 미정';if(!(G[myV]||[]).includes(me))(G[myV]=G[myV]||[]).push(me);const t=bbDay();
+  const ks=Object.keys(G).sort((a,b)=>(b===myV)-(a===myV)||(a==='마을 미정')-(b==='마을 미정')||a.localeCompare(b,'ko'));
+  return{me,cur:0,g:ks.map(k=>({nm:k,L:G[k].sort((a,b)=>a.localeCompare(b,'ko')).map(n=>n===me?{n,me:1,p:[0,0,0,0],t:0}:{n,p:((B[n]||{}).p||[0,0,0,0]).map(x=>x|0),t:(B[n]||{}).d===t})}))}}
+const send=m=>{try{$('bbif').contentWindow.postMessage(m,'*')}catch(e){}};
+function init(){const v=V();sent=JSON.stringify(v);send({hl:'init',S:bbCur(),V:v})}
+function town(){if(!me||!$('app').classList.contains('on'))return;const v=V(),j=JSON.stringify(v);if(j!==sent){sent=j;send({hl:'town',V:v})}}
+async function open(){$('gate').style.display='none';$('app').classList.add('on');document.title='성경읽기표 · '+me;try{await Promise.race([watch(),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+  const f=$('bbif');if(!f.src)f.src='bible.html?v=1';else init()}
+addEventListener('message',e=>{const f=$('bbif');if(e.source!==f.contentWindow)return;const d=e.data||{};
+  if(d.hl==='ready')init();
+  else if(d.hl==='close'){$('accn').textContent=me+'님';$('accv').textContent='내 마을: '+(D.vil[me]||'마을 미정');$('acc').classList.add('on')}
+  else if(d.hl==='save'&&me){const p=(Array.isArray(d.p)?d.p:[0,0,0,0]).slice(0,4).map(x=>Math.max(0,Math.min(180,x|0)));bbPut(me,{S:bbFix(d.S),u:Date.now(),p,dirty:1});bbPush()}});
+$('back').onclick=()=>$('acc').classList.remove('on');
+$('out').onclick=()=>{localStorage.removeItem('m1_me');location.reload()};
+</script></body></html>
