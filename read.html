@@ -18,14 +18,14 @@ body{background:#7a2231 url(/icons/read-tile.png) 0 0/72px 72px repeat;image-ren
 @media(prefers-reduced-motion:reduce){#hero i{animation:none}}
 @keyframes tw{0%,100%{opacity:0}40%,60%{opacity:1}}
 
-#gate{max-width:340px;margin:6px auto 0;padding:16px 18px 18px;display:flex;flex-direction:column;gap:7px;background:rgba(36,8,16,.78);border:2px solid #2a0a12;box-shadow:0 0 0 2px #f3e6da33,0 10px 24px #0006;border-radius:6px;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-#gate h1{font:400 24px/1.1 Jua,sans-serif;margin:0;text-align:center}
-#gate .sub{text-align:center;margin:0 0 6px;opacity:.85;font-size:13px}
-#gate label{font-size:12px;font-weight:600;margin:2px 0 -4px;opacity:.9}
-#gate input,#gate select{font:inherit;font-size:15px;height:40px;border:0;border-radius:8px;padding:0 12px;background:#fdfdfb;color:#231f20;width:100%}
-#gate button{font:400 17px Jua,sans-serif;height:44px;border:0;border-radius:8px;background:#fff04a;color:#231f20;margin-top:6px;cursor:pointer;box-shadow:0 3px 0 #b8a800}
-#gate .sm{font-size:12px;opacity:.75;text-align:center;margin:4px 0 0}
-#msg{min-height:18px;text-align:center;color:#ffd0d6;font-size:13px}
+#gate{max-width:260px;margin:10px auto 0;padding:12px 14px 12px;display:flex;flex-direction:column;gap:6px;background:rgba(36,8,16,.78);border:2px solid #2a0a12;box-shadow:0 0 0 2px #f3e6da33,0 10px 24px #0006;border-radius:6px;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#gate h1{font:400 20px/1.1 Jua,sans-serif;margin:0;text-align:center}
+#gate .sub{text-align:center;margin:0 0 4px;opacity:.8;font-size:11.5px}
+#gate label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#gate input,#gate select{font:inherit;font-size:14px;height:34px;border:0;border-radius:6px;padding:0 10px;background:#fdfdfb;color:#231f20;width:100%}
+#gate button{font:400 15px Jua,sans-serif;height:36px;border:0;border-radius:6px;background:#fff04a;color:#231f20;margin-top:4px;cursor:pointer;box-shadow:0 3px 0 #b8a800}
+#gate .sm{font-size:10.5px;opacity:.7;text-align:center;margin:0}
+#msg{min-height:0;text-align:center;color:#ffd0d6;font-size:12px}#msg:empty{display:none}
 #vrow[hidden]{display:none!important}
 #app{position:fixed;inset:0;display:none}#app.on{display:block}
 #app iframe{width:100%;height:100%;border:0;display:block}
@@ -40,12 +40,12 @@ body.in #hero{display:none}
 <div id="gate">
   <h1>성경읽기표</h1>
   <p class="sub">형광펜으로 칠하며 함께 읽어요</p>
-  <label for="nm">이름</label><input id="nm" maxlength="8" autocomplete="username" placeholder="이름 (1~8자)">
-  <label for="pin">비밀번호</label><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="숫자 4자리">
-  <div id="vrow" hidden style="display:flex;flex-direction:column;gap:7px"><label for="vsel">내 마을</label><select id="vsel"></select></div>
+  <label for="nm">이름</label><input id="nm" maxlength="8" autocomplete="username" placeholder="이름">
+  <label for="pin">비밀번호</label><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="비밀번호 (숫자 4자리)">
+  <div id="vrow" hidden style="display:flex;flex-direction:column;gap:6px"><label for="vsel">내 마을</label><select id="vsel"></select></div>
   <button id="go">들어가기</button>
   <div id="msg" role="status"></div>
-  <p class="sm">처음이면 이름과 비밀번호를 정하는 순간 계정이 만들어져요.</p>
+  <p class="sm">처음이면 지금 정한 이름·비밀번호로 만들어져요</p>
 </div>
 <div id="app"><iframe id="bbif" title="성경읽기표"></iframe></div>
 <div id="acc" onclick="if(event.target===this)this.classList.remove('on')"><div><h2 id="accn"></h2><p id="accv"></p><button class="k" id="back">읽기표로 돌아가기</button><button id="out">로그아웃</button></div></div>
