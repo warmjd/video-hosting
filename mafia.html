@@ -4514,7 +4514,7 @@ window.rulesOpen=()=>{$('ov').classList.add('op');document.body.style.overflow='
 window.rulesClose=()=>{$('ov').classList.remove('op');document.body.style.overflow=''};
 window.rulesTab=t=>{rTab=t;rulesRender();$('rbody').scrollTop=0};
 function rulesRender(){const g=G(),live=g&&g.roles&&g.phase!=='lobby',tm=(live&&g.tm)||CF().tm,n=Object.keys(D.entries||{}).filter(x=>D.users[x]).length,st=live&&g.setup?g.setup:cfgCheck(CF(),n).txt;
-const T=[['flow','🎮 진행'],['roles','🎭 직업'],...(ISO?[['liar','🎭 라이어']]:[]),['coin','🪙 달란트'],['faq','❓ 궁금해요']];if(rTab==='clue'||(rTab==='liar'&&!ISO))rTab='flow';
+const T=[['flow','🎮 진행'],['roles','🎭 직업'],...(ISO&&LR_ON?[['liar','🎭 라이어']]:[]),['coin','🪙 달란트'],['faq','❓ 궁금해요']];if(rTab==='clue'||(rTab==='liar'&&!(ISO&&LR_ON)))rTab='flow';
 $('rtabs').innerHTML=T.map(([k,l])=>`<button class="tab ${rTab===k?'on':'g'}" onclick="rulesTab('${k}')">${l}</button>`).join('');
 const S=(no,ti,tx,pl)=>`<div class="stp"><div class="no">${no}</div><div><b>${ti}${pl?`<span class="pill">${pl}</span>`:''}</b><p>${tx}</p></div></div>`;
 let h='';
@@ -4759,14 +4759,14 @@ function bbTown(){const B=D.bible||{},U=ISO?(RAW.users||{}):D.users,G={};Object.
  const ks=Object.keys(G).sort((a,b)=>(b===myV)-(a===myV)||(a==='마을 미정')-(b==='마을 미정')||a.localeCompare(b,'ko'));const t=bbDay();
  return{me,groups:ks.map(k=>({nm:k,L:G[k].sort((a,b)=>a.localeCompare(b,'ko')).map(n=>n===me?{n,me:1,p:[0,0,0,0],t:0}:{n,p:((B[n]||{}).p||[0,0,0,0]).map(x=>x|0),t:(B[n]||{}).d===t})}))}}
 const bbV=()=>{const o=bbTown();return{g:o.groups,me:o.me,cur:0}};
-window.bbOpen=()=>{if(!me)return toast('로그인하면 읽기표를 쓸 수 있어요');bbWatch();const ov=$('bbov'),f=$('bbif');ov.hidden=false;document.body.style.overflow='hidden';bbOpenNow=1;if(!f.src)f.src='bible.html?v=1';else bbInit()};
+window.bbOpen=()=>{if(ISO)return;if(!me)return toast('로그인하면 읽기표를 쓸 수 있어요');bbWatch();const ov=$('bbov'),f=$('bbif');ov.hidden=false;document.body.style.overflow='hidden';bbOpenNow=1;if(!f.src)f.src='bible.html?v=1';else bbInit()};
 function bbClose(){$('bbov').hidden=true;document.body.style.overflow='';bbOpenNow=0;bbDue()}
 function bbSend(m){try{$('bbif').contentWindow.postMessage(m,'*')}catch(e){}}
 function bbInit(){const V=bbV();bbTownSent=JSON.stringify(V);bbSend({hl:'init',S:bbCur(),V})}
 addEventListener('message',e=>{const f=$('bbif');if(!f||e.source!==f.contentWindow)return;const d=e.data||{};
  if(d.hl==='ready')bbInit();else if(d.hl==='close')bbClose();
  else if(d.hl==='save'&&me){const p=(Array.isArray(d.p)?d.p:[0,0,0,0]).slice(0,4).map(x=>Math.max(0,Math.min(180,x|0)));bbPut(me,{S:bbFix(d.S),u:Date.now(),p,dirty:1});bbPush();bbDue()}});
-function bbDue(){const el=$('bbk');if(!el)return;const S=bbCur(),due=!!me&&S.day!==bbDay();el.classList.toggle('due',due);if(bbOpenNow){const V=bbV(),j=JSON.stringify(V);if(j!==bbTownSent){bbTownSent=j;bbSend({hl:'town',V})}}}
+function bbDue(){const el=$('bbk');if(!el)return;if(ISO){el.style.display='none';return}const S=bbCur(),due=!!me&&S.day!==bbDay();el.classList.toggle('due',due);if(bbOpenNow){const V=bbV(),j=JSON.stringify(V);if(j!==bbTownSent){bbTownSent=j;bbSend({hl:'town',V})}}}
 function stfvRender(){const el=$('stfv');if(!el)return;const M=stfMap(),parts=Object.keys(STN).map(r=>{let who=Object.keys(M).filter(n=>M[n]===r);if(r==='kp')isKp0Names().forEach(n=>{if(!who.includes(n))who.push(n)});return who.length?`<span><b>${STN[r]}</b> ${who.map(esc).join(', ')}</span>`:''}).filter(Boolean);const h=parts.length?`<div class="sm">${esc(RNM())} 운영진 · 궁금한 점은 마을지기에게</div><div>${parts.join('')}</div>`:'';if(el.innerHTML!==h)el.innerHTML=h;el.style.display=h?'':'none'}
 /* ===== 업데이트 내역 (v: 'iso'=물결마을만, 'main'=물결마을 빼고) ===== */
 const UPD=[
@@ -4776,7 +4776,7 @@ const UPD=[
 ['12.19',[['평일 모드: 슬로우 판은 월~금만 진행 · 금요일 밤은 월요일 아침 9시에 끝나요'],['운영자 화면을 마을별로 알아보기 쉽게 정리'],['버그 수정: 운영자가 참가 해제해도 자동 참가로 다시 들어가던 문제']]],
 ['12.18',[['운영자: 이번 단계 마감 줄이기 (-1시간 · -3시간 · 1시간 뒤 마감)']]],
 ['12.16',[['죽은 사람 옆에 원인 표시: 「투표 추방」 / 「밤 습격」'],['군인이 버티면 누가 버텼는지 바로 보여요'],['마피아가 밤에 아무도 안 고르면: 「안 고르기」를 아직 안 썼으면 사용한 걸로, 이미 썼으면 무작위 습격'],['마피아끼리 고른 사람이 다르면 먼저 고른 쪽을 따라가요'],['단서 카드 모드 삭제'],['물결마을 낚시터 오픈 D-day 표시']]],
-['12.15',[['슬로우 시간표 변경: 투표 아침 9시~저녁 8시 · 재판 밤 10시 반까지 · 밤 아침 9시까지'],['모두 투표하면 재판이 바로 시작돼요'],['라이어 게임 추가 (게임 탭 · 마피아 쉬는 동안)','iso'],['라이어 게임 모닥불 장면: 캐릭터 말풍선, 눌러서 투표','iso']]],
+['12.15',[['슬로우 시간표 변경: 투표 아침 9시~저녁 8시 · 재판 밤 10시 반까지 · 밤 아침 9시까지'],['모두 투표하면 재판이 바로 시작돼요'],]],
 ['12월',[['크리스마스: 선물 달력, 마을 트리, 한정 물고기·아이템, 산타·그린치 직업'],['위장 카드 대상이 늘 같은 사람으로 나오던 문제 수정'],['편집장이 연달아 같은 사람이 되지 않게'],['첫날 연속으로 죽으면 달란트 보너스'],['모닥불 화면에서 캐릭터를 눌러 투표·행동']]]
 ];
 const UPD_V=UPD[0][0];
@@ -4870,7 +4870,7 @@ else if(c.ph==='d2'){c.ph='v';c.dl=slowAt(LRH.v,now)}
 else if(c.ph==='v'){const t=lrTally(c);c.acc=t.acc;if(!t.acc)lrFin(c,'l','표가 갈려서 아무도 지목되지 않았어요');else if(t.acc!==c.liar)lrFin(c,'l',t.acc+'님이 지목됐지만 라이어가 아니었어요');else{c.ph='g';c.dl=slowAt(LRH.g,now)}}
 else if(c.ph==='g'){if(c.gs!=null&&lrNorm(c.gs)===lrNorm(c.w))lrFin(c,'l','라이어가 지목됐지만 제시어를 맞혔어요');else lrFin(c,'c',c.gs!=null?'라이어를 찾았고, 라이어가 제시어를 못 맞혔어요':'라이어를 찾았고, 라이어가 시간 안에 답하지 못했어요')}}
 return ch?c:undefined}
-let lrBusy=0;async function lrTick(){const L=LRD();if(!loaded||!ISO||lrBusy)return;lrBusy=1;try{
+let lrBusy=0;async function lrTick(){const L=LRD();if(!LR_ON||!loaded||!ISO||lrBusy)return;lrBusy=1;try{
 if(L.st==='play'&&(lrDone(L)||(L.dl&&NOW()>=L.dl)))await runTransaction(ref(db,ROOT+'/lr'),c=>lrStep(c));
 const E=LRD();if(E.st==='end'&&E.res&&!E.pd){const sid=E.sid;const r=await runTransaction(ref(db,ROOT+'/lr/pd'),c=>c?undefined:sid);
 if(r&&r.committed&&r.snapshot.val()===sid){const who=E.res.win==='l'?[E.liar]:lrPl(E).filter(p=>p!==E.liar),amt=E.res.win==='l'?LRP.l:LRP.c;for(const n of who){if(!D.users[n])continue;await runTransaction(ref(db,DBB+'/profiles/'+n),c=>{c=c||{t:0};c.t=(c.t||0)+amt;return c})}}}
@@ -4892,7 +4892,7 @@ window.lrNew=async()=>{if(!me||!isMem(me))return;await runTransaction(ref(db,ROO
 const lrCp=t=>navigator.clipboard?navigator.clipboard.writeText(t).then(()=>toast('복사했어요. 카톡방에 붙여넣으세요')).catch(()=>prompt('복사해서 보내세요',t)):prompt('복사해서 보내세요',t);
 window.lrNotice=()=>{const L=LRD();let t='[라이어 게임]\n';if(L.st==='play'){const pl=lrPl(L);t+='주제: '+L.cat+'\n지금: '+LRPH[L.ph]+' · '+hm(L.dl)+'까지\n';const not=L.ph==='v'?pl.filter(p=>!(L.v||{})[p]):L.ph==='g'?[]:pl.filter(p=>!((L.d||{})[L.ph]||{})[p]);if(L.ph==='g')t+='라이어 '+L.liar+'님이 지목됐어요. 제시어를 맞히는 중';else t+=(not.length?'아직: '+not.join(', '):'모두 냈어요');}
 else if(L.st==='end'&&L.res)t+=(L.res.win==='l'?'라이어 승리':'시민 승리')+'\n라이어: '+L.liar+' · 제시어: '+L.w+'\n'+L.res.why;else{const n=Object.keys(L.ent||{}).filter(x=>D.users[x]).length;t+='참가 모집 중 · '+n+'명\n물결마을 게임 탭에서 참가하기';}lrCp(t)};
-function lrRender(g){const el=$('lrc');if(!el)return;{const top=!inGame(),kb=$('kpb'),rc=$('ringc');if(rc&&!window._rcHome){const m=document.createElement('i');m.id='rcHome';m.style.display='none';rc.before(m);window._rcHome=m}const hm0=window._rcHome;document.body.classList.toggle('lrmode',lrOn());if(rc&&kb&&hm0){if(lrOn()){if(rc.nextElementSibling!==el||el.nextElementSibling!==kb){kb.before(rc);rc.after(el)}}else{if(hm0.nextElementSibling!==rc)hm0.after(rc);if(top){if(el.nextElementSibling!==kb)kb.before(el)}else if(el.previousElementSibling!==rc)rc.after(el)}}}const L=LRD(),st=L.st||'lobby';if(!ISO||!me||!isMem(me)||(inGame()&&st!=='play')){el.style.display='none';return}el.style.display='';
+function lrRender(g){const el=$('lrc');if(!el)return;if(!LR_ON){el.style.display='none';document.body.classList.remove('lrmode');return}{const top=!inGame(),kb=$('kpb'),rc=$('ringc');if(rc&&!window._rcHome){const m=document.createElement('i');m.id='rcHome';m.style.display='none';rc.before(m);window._rcHome=m}const hm0=window._rcHome;document.body.classList.toggle('lrmode',lrOn());if(rc&&kb&&hm0){if(lrOn()){if(rc.nextElementSibling!==el||el.nextElementSibling!==kb){kb.before(rc);rc.after(el)}}else{if(hm0.nextElementSibling!==rc)hm0.after(rc);if(top){if(el.nextElementSibling!==kb)kb.before(el)}else if(el.previousElementSibling!==rc)rc.after(el)}}}const L=LRD(),st=L.st||'lobby';if(!ISO||!me||!isMem(me)||(inGame()&&st!=='play')){el.style.display='none';return}el.style.display='';
 const ae=document.activeElement;if(ae&&(ae.id==='lri'||ae.id==='lrg'))return;
 const kp=admin||isKp(me);let h=`<div class="t">🎭 라이어 게임${st==='play'?' <span class="lrtag">진행 중</span>':st==='end'?' <span class="lrtag">결과</span>':' <span class="lrtag">참가 모집</span>'}</div>`;
 if(st==='lobby'){const ent=Object.keys(L.ent||{}).filter(n=>D.users[n]&&isMem(n)),j=!!(L.ent||{})[me];
@@ -4915,7 +4915,8 @@ h+=`<div class="lrw"><small>${r.win==='l'?'라이어 승리':'시민 승리'}</s
 <div class="g2" style="margin-top:8px">${btn('결과 카톡 복사','lrNotice()',0,'g')}${inGame()?'':btn('새 판 모집','lrNew()',0,'p')}</div>`}
 if(el.innerHTML!==h)el.innerHTML=h}
 /* 라이어 게임 · 모닥불 말풍선 장면 */
-function lrOn(){const L=LRD();return!!(ISO&&me&&isMem(me)&&!inGame()&&(L.st==='play'||L.st==='end')&&lrPl(L).length)}
+const LR_ON=false;/* 라이어 게임 꺼 둠 (물결마을에서 뺌) */
+function lrOn(){const L=LRD();return!!(LR_ON&&ISO&&me&&isMem(me)&&!inGame()&&(L.st==='play'||L.st==='end')&&lrPl(L).length)}
 const lrCut=(t,m)=>{t=String(t||'');const a=[...t];return a.length>m?a.slice(0,m).join('')+'…':t};
 const lrTW=t=>[...t].reduce((a,c)=>a+(/[ㄱ-힝]/.test(c)?12:6.6),0);
 function lrBub(t,o){o=o||{};const w=Math.max(34,Math.min(150,lrTW(t)+20)),y=o.y||-88,f=o.dim?'#c9cede':o.hot?'#ffe8a3':'#fff',st=o.hot?'#e0a800':'#1d2130';
