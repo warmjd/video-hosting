@@ -10,45 +10,53 @@
 <link rel="manifest" href="/read.webmanifest">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=Jua&display=swap">
 <style>
-html,body{height:100%;margin:0}
-body{background:#7a2231 url(/icons/read-tile.png) 0 0/72px 72px repeat;image-rendering:pixelated;color:#fff4ea;font:16px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif}
+html,body{margin:0;min-height:100%}
+body{background:#2a1626 url(/icons/read-tile.png) 0 0/72px 72px repeat;image-rendering:pixelated;color:#fff4ea;font:16px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;-webkit-tap-highlight-color:transparent}
 *{box-sizing:border-box}
-#hero{position:relative;width:100%;max-width:520px;margin:0 auto;aspect-ratio:120/76;background:url(/icons/read-hero.png) center/100% 100% no-repeat;image-rendering:pixelated}
-#hero i{position:absolute;width:calc(100%/120);height:calc(100%/76);background:#fff04a;opacity:0;animation:tw 3.2s steps(1) infinite}
-@media(prefers-reduced-motion:reduce){#hero i{animation:none}}
-@keyframes tw{0%,100%{opacity:0}40%,60%{opacity:1}}
-
-#gate{max-width:260px;margin:10px auto 0;padding:12px 14px 12px;display:flex;flex-direction:column;gap:6px;background:rgba(36,8,16,.78);border:2px solid #2a0a12;box-shadow:0 0 0 2px #f3e6da33,0 10px 24px #0006;border-radius:6px;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-#gate h1{font:400 20px/1.1 Jua,sans-serif;margin:0;text-align:center}
-#gate .sub{text-align:center;margin:0 0 4px;opacity:.8;font-size:11.5px}
-#gate label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-#gate input,#gate select{font:inherit;font-size:14px;height:34px;border:0;border-radius:6px;padding:0 10px;background:#fdfdfb;color:#231f20;width:100%}
-#gate button{font:400 15px Jua,sans-serif;height:36px;border:0;border-radius:6px;background:#fff04a;color:#231f20;margin-top:4px;cursor:pointer;box-shadow:0 3px 0 #b8a800}
-#gate .sm{font-size:10.5px;opacity:.7;text-align:center;margin:0}
-#msg{min-height:0;text-align:center;color:#ffd0d6;font-size:12px}#msg:empty{display:none}
-#vrow[hidden]{display:none!important}
-#app{position:fixed;inset:0;display:none}#app.on{display:block}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+#home{position:relative;width:min(100vw,520px);margin:0 auto}
+#scroll{position:relative;width:100%;aspect-ratio:120/660;background:url(/icons/scroll-base.png) 0 0/100% 100% no-repeat;image-rendering:pixelated;box-shadow:0 0 40px #0008}
+#scroll img{position:absolute;image-rendering:pixelated;pointer-events:none;opacity:0;transition:opacity 1.2s}
+#scroll img.on{opacity:1}#scroll img.nw{animation:lit 2.4s ease-out}
+@keyframes lit{0%{opacity:0;filter:brightness(2.2)}40%{opacity:1;filter:brightness(1.8)}100%{filter:none}}
+#scroll .eg{position:absolute;border-radius:6px}
+#scroll .eg:active,#scroll .eg.tap{background:#fff04a22;box-shadow:0 0 0 2px #fff04a66}
+#env{position:absolute;top:14px;left:50%;z-index:4;width:250px;margin-left:-125px}
+#paper{position:relative;background:#f6ecd8;color:#3a1a20;border-radius:3px;padding:20px 16px 12px;box-shadow:0 0 0 2px #2a0a12,0 8px 18px #0007;text-align:center}
+#paper::before{content:'';position:absolute;left:0;right:0;top:0;height:46px;background:#ead9bd;clip-path:polygon(0 0,100% 0,50% 100%);transition:clip-path .45s}
+#env.open #paper::before{clip-path:polygon(0 0,100% 0,50% 0)}
+#seal{position:absolute;left:50%;top:26px;width:42px;height:39px;margin-left:-21px;background:url(/icons/seal.png) 0 0/100% 100%;image-rendering:pixelated;transition:transform .3s,opacity .3s;z-index:2}
+#seal:active{transform:scale(.92)}#env.open #seal{opacity:0;pointer-events:none;transform:translateY(-10px)}
+#env h1{font:400 21px/1.1 Jua,sans-serif;margin:46px 0 2px;color:#7a2231;position:relative}#env.open h1{margin-top:6px}
+#env .sub{font-size:11.5px;margin:0 0 6px;opacity:.75}
+#form{display:none;flex-direction:column;gap:6px;margin-top:6px}#env.open #form{display:flex}
+#form input,#form select{font:inherit;font-size:14px;height:34px;border:1.5px solid #c9b89a;border-radius:6px;padding:0 10px;background:#fffdf8;color:#231f20;width:100%}
+.yb{font:400 15px Jua,sans-serif;height:36px;border-radius:6px;background:#7a2231;color:#fff4ea;margin-top:2px;width:100%;box-shadow:0 3px 0 #4a1220}
+#form .sm,#me .sm{font-size:10.5px;opacity:.7;margin:0}
+#msg{font-size:12px;color:#b0203a;min-height:0}#msg:empty{display:none}
+#me{display:none;flex-direction:column;gap:6px;margin-top:4px}#env.in #me{display:flex}#env.in #form,#env.in #seal,#env.in .sub{display:none}#env.in h1{margin-top:6px}
+#me b{font-weight:600}#me .lk{font-size:12px;text-decoration:underline;opacity:.7;margin-top:2px}
+#hint{position:sticky;top:0;z-index:3}
+#note{position:fixed;left:50%;bottom:calc(62px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;transition:.3s;z-index:6;background:#f6ecd8;color:#3a1a20;border-radius:4px;padding:10px 16px;box-shadow:0 0 0 2px #2a0a12,0 8px 18px #0007;text-align:center;min-width:220px;max-width:92vw;pointer-events:none}
+#note.on{opacity:1;transform:translate(-50%,0)}#note b{display:block;font:400 18px/1.2 Jua,sans-serif;color:#7a2231}#note small{display:block;font-size:12px;opacity:.8;margin-top:2px}
+#fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;font:400 15px Jua,sans-serif;background:#7a2231;color:#fff4ea;border-radius:20px;padding:8px 18px;box-shadow:0 0 0 2px #2a0a12,0 6px 14px #0007;transition:opacity .3s}#fab.hide{opacity:0;pointer-events:none}
+#cnt{position:fixed;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;background:#2a0a12cc;border-radius:12px;padding:4px 10px;font-size:12px}
+#app{position:fixed;inset:0;display:none;z-index:8}#app.on{display:block}
 #app iframe{width:100%;height:100%;border:0;display:block}
-body.in #hero{display:none}
-#acc{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:5}#acc.on{display:flex}
-#acc div{background:#fdfdfb;color:#231f20;border-radius:16px 16px 0 0;width:min(100%,440px);padding:20px 20px calc(24px + env(safe-area-inset-bottom))}
-#acc h2{font:400 22px Jua,sans-serif;margin:0 0 4px}#acc p{margin:0 0 14px;font-size:15px}
-#acc button{display:block;width:100%;height:50px;border-radius:12px;border:1.5px solid #8a8583;background:#fff;font:600 16px inherit;margin-top:8px;color:#231f20}
-#acc button.k{background:#7a2231;color:#fff;border-color:#7a2231}
+@media(prefers-reduced-motion:reduce){#scroll img{transition:none}#scroll img.nw{animation:none}}
 </style></head><body>
-<div id="hero" aria-hidden="true"><i style="left:calc(100%*8/120);top:calc(100%*5/76)"></i><i style="left:calc(100%*44/120);top:calc(100%*9/76);animation-delay:1.1s"></i><i style="left:calc(100%*79/120);top:calc(100%*6/76);animation-delay:2.2s"></i></div>
-<div id="gate">
-  <h1>성경읽기표</h1>
-  <p class="sub">형광펜으로 칠하며 함께 읽어요</p>
-  <label for="nm">이름</label><input id="nm" maxlength="8" autocomplete="username" placeholder="이름">
-  <label for="pin">비밀번호</label><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="비밀번호 (숫자 4자리)">
-  <div id="vrow" hidden style="display:flex;flex-direction:column;gap:6px"><label for="vsel">내 마을</label><select id="vsel"></select></div>
-  <button id="go">들어가기</button>
-  <div id="msg" role="status"></div>
-  <p class="sm">처음이면 지금 정한 이름·비밀번호로 만들어져요</p>
+<div id="home">
+ <div id="env"><div id="paper"><button id="seal" aria-label="편지 열기"></button><h1>성경읽기표</h1><p class="sub">봉인을 눌러 열어요</p>
+  <div id="form"><input id="nm" maxlength="8" autocomplete="username" placeholder="이름" aria-label="이름"><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="비밀번호 (숫자 4자리)" aria-label="비밀번호">
+   <div id="vrow" hidden style="display:flex;flex-direction:column"><select id="vsel" aria-label="내 마을"></select></div>
+   <button class="yb" id="go">들어가기</button><div id="msg" role="status"></div><p class="sm">처음이면 지금 정한 이름·비밀번호로 만들어져요</p></div>
+  <div id="me"><div><b id="mnm"></b>님, 오늘도 함께 읽어요</div><button class="yb" id="openb">읽기표 펴기</button><p class="sm" id="mcnt"></p><button class="lk" id="out">로그아웃</button></div>
+ </div></div>
+ <div id="scroll" aria-label="숨은 이야기 그림"></div>
 </div>
+<div id="note" role="status"><b></b><small></small></div><div id="cnt" aria-hidden="true"></div><button id="fab" hidden>읽기표 펴기</button>
 <div id="app"><iframe id="bbif" title="성경읽기표"></iframe></div>
-<div id="acc" onclick="if(event.target===this)this.classList.remove('on')"><div><h2 id="accn"></h2><p id="accv"></p><button class="k" id="back">읽기표로 돌아가기</button><button id="out">로그아웃</button></div></div>
+
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import{getDatabase,ref,set,onValue,runTransaction}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
@@ -70,6 +78,7 @@ onValue(ref(db,DBB+'/vlist'),x=>{D.vlist=x.val()||{};if(!loaded)ready();else vil
 onValue(ref(db,DBB+'/vr/물결마을/mem'),x=>{D.mem=x.val()||{};if(!loaded)ready();else town()});
 const VBASE=['예솔마을','은비마을','성은마을','채운마을','채은마을','충만마을'];const vOff=()=>['원우마을',...[...new Set([...VBASE,...Object.keys(D.vlist||{})])].filter(k=>k!=='원우마을'&&k!=='물결마을'&&k!=='_main').sort((a,b)=>a.localeCompare(b,'ko'))];
 function vils(){$('vsel').innerHTML='<option value="">마을 고르기</option>'+vOff().map(v=>`<option>${v.replace(/[<>&"]/g,'')}</option>`).join('')}
+$('seal').onclick=()=>{$('env').classList.add('open');setTimeout(()=>$('nm').focus(),300)};
 $('nm').oninput=()=>{const n=$('nm').value.trim(),u=D.users[n];$('vrow').hidden=!n||!!(u&&D.vil[n]&&vOff().includes(D.vil[n]));$('go').textContent=n&&!u?'계정 만들고 들어가기':'들어가기'};
 const say=t=>{$('msg').textContent=t};
 $('go').onclick=async()=>{if(!loaded)return say('잠시만요, 불러오는 중이에요');const n=$('nm').value.trim(),p=$('pin').value.trim();
@@ -82,8 +91,8 @@ $('go').onclick=async()=>{if(!loaded)return say('잠시만요, 불러오는 중�
       if(/^\d{4}$/.test(np)){await set(ref(db,DBB+'/users/'+n+'/pin'),await H(n+'|'+np+'|m1'));await set(ref(db,DBB+'/users/'+n+'/rs'),null);alert('새 비밀번호로 바꿨어요')}}}
   else{if(!v)return say('내 마을을 골라 주세요');if(v==='물결마을')return say('다른 마을 이름을 적어 주세요');await set(ref(db,DBB+'/users/'+n),{pin:h,bo:1})}
   if(u&&!(D.vil[n]&&vOff().includes(D.vil[n]))&&!v)return say('내 마을을 골라 주세요');if(v&&!(D.vil[n]&&vOff().includes(D.vil[n])))await set(ref(db,DBB+'/vil/'+n),v);
-  me=n;localStorage.setItem('m1_me',n);say('');open()};
-function boot(){vils();if(me&&D.users[me]&&!isIso(me))open();else{me='';$('nm').focus()}}
+  me=n;localStorage.setItem('m1_me',n);say('');home();open()};
+function boot(){vils();if(!(me&&D.users[me]&&!isIso(me)))me='';home()}
 
 /* ---- 저장: 먼저 폰에, 연결되면 서버로 ---- */
 const bbDay=()=>new Date().toLocaleDateString('sv'),bbK=n=>'m1_bible_'+n;
@@ -105,13 +114,29 @@ function V(){const B=D.bible||{},G={};Object.keys(B).forEach(n=>{const u=D.users
   return{me,cur:0,g:ks.map(k=>({nm:k,L:G[k].sort((a,b)=>a.localeCompare(b,'ko')).map(n=>n===me?{n,me:1,p:[0,0,0,0],t:0}:{n,p:((B[n]||{}).p||[0,0,0,0]).map(x=>x|0),t:(B[n]||{}).d===t})}))}}
 const send=m=>{try{$('bbif').contentWindow.postMessage(m,'*')}catch(e){}};
 function init(){const v=V();sent=JSON.stringify(v);send({hl:'init',S:bbCur(),V:v})}
-function town(){if(!me||!$('app').classList.contains('on'))return;const v=V(),j=JSON.stringify(v);if(j!==sent){sent=j;send({hl:'town',V:v})}}
-async function open(){$('gate').style.display='none';document.body.classList.add('in');$('app').classList.add('on');document.title='성경읽기표 · '+me;try{await Promise.race([watch(),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+function town(){if(me&&!$('app').classList.contains('on')){try{home()}catch(e){}return}if(!me)return;const v=V(),j=JSON.stringify(v);if(j!==sent){sent=j;send({hl:'town',V:v})}}
+async function open(){if(!me)return;$('app').classList.add('on');document.title='성경읽기표 · '+me;try{await Promise.race([watch(),new Promise(r=>setTimeout(r,2500))])}catch(e){}
   const f=$('bbif');if(!f.src)f.src='bible.html?v=1';else init()}
 addEventListener('message',e=>{const f=$('bbif');if(e.source!==f.contentWindow)return;const d=e.data||{};
   if(d.hl==='ready')init();
-  else if(d.hl==='close'){$('accn').textContent=me+'님';$('accv').textContent='내 마을: '+(D.vil[me]||'마을 미정');$('acc').classList.add('on')}
+  else if(d.hl==='close'){$('app').classList.remove('on');document.title='성경읽기표';home()}
   else if(d.hl==='save'&&me){const p=(Array.isArray(d.p)?d.p:[0,0,0,0]).slice(0,4).map(x=>Math.max(0,Math.min(180,x|0)));bbPut(me,{S:bbFix(d.S),u:Date.now(),p,dirty:1});bbPush()}});
-$('back').onclick=()=>$('acc').classList.remove('on');
 $('out').onclick=()=>{localStorage.removeItem('m1_me');location.reload()};
+$('openb').onclick=()=>open();$('fab').onclick=()=>open();
+addEventListener('scroll',()=>{$('fab').classList.toggle('hide',scrollY<200)},{passive:true});
+/* ===== 숨은 이야기 두루마리 =====
+   [id, x, y, w, h, 이름, 장, 파트(0~3), 표의 줄 번호, 표 칸] · 그 파트를 그 줄보다 많이 칠하면 색이 들어와요 */
+const EG=[["light", 36, 60, 48, 38, "첫 빛", "창세기 1장", 1, 0, "창 1~3"], ["eden", 38, 110, 44, 44, "생명나무", "창세기 2장", 1, 0, "창 1~3"], ["rainbow", 22, 182, 76, 30, "무지개", "창세기 9장", 1, 3, "창 8~9"], ["ark", 34, 190, 52, 26, "방주", "창세기 6~8장", 1, 2, "창 6~7"], ["whale", 82, 216, 28, 18, "큰 물고기", "요나 1~2장", 2, 163, "욘 1~2"], ["sea", 20, 248, 80, 60, "갈라진 바다", "출애굽기 14장", 1, 27, "출 12~14"], ["sheep", 6, 354, 36, 14, "양", "시편 23편", 0, 21, "시 23~24"], ["staff", 94, 340, 12, 30, "지팡이와 막대기", "시편 23편", 0, 21, "시 23~24"], ["sling", 46, 342, 24, 24, "물맷돌 다섯 개", "사무엘상 17장", 1, 109, "삼상 16~18"], ["star", 46, 382, 30, 50, "베들레헴의 별", "마태복음 2장", 3, 0, "마 1~2"], ["boat", 22, 466, 30, 28, "바다 위의 배", "마태복음 14장", 3, 9, "마 14"], ["loaves", 68, 490, 28, 22, "보리떡 다섯과 물고기 둘", "요한복음 6장", 3, 67, "요 6"], ["cross", 24, 530, 22, 30, "십자가", "요한복음 19장", 3, 80, "요 19"], ["tomb", 66, 556, 44, 20, "빈 무덤", "요한복음 20장", 3, 81, "요 20"], ["city", 24, 596, 72, 62, "새 예루살렘", "요한계시록 21장", 3, 179, "계 20~22"]];
+const myP=()=>{const a=((bbLoc(me)||{}).p)||[0,0,0,0],b=(((D.bible||{})[me]||{}).p)||[0,0,0,0];return[0,1,2,3].map(i=>Math.max(a[i]|0,b[i]|0))};
+let eggBuilt=0,noteT;
+function home(){const E=$('env');E.classList.toggle('in',!!me);$('fab').hidden=!me;$('fab').classList.toggle('hide',scrollY<200);if(me){E.classList.add('open');$('mnm').textContent=me}
+  const sc=$('scroll');if(!eggBuilt){eggBuilt=1;sc.innerHTML=EG.map(e=>{const [id,x,y,w,h]=e,st=`left:${x/120*100}%;top:${y/660*100}%;width:${w/120*100}%;height:${h/660*100}%`;return`<img src="/icons/egg/${id}.png" alt="" id="eg_${id}" style="${st}"><button class="eg" data-id="${id}" aria-label="${e[5]}" style="${st}"></button>`}).join('');
+    sc.onclick=ev=>{const b=ev.target.closest('.eg');if(b)egg(b.dataset.id,b)}}
+  const P=me?myP():[0,0,0,0];let seen={};try{seen=JSON.parse(localStorage.getItem('m1_egg_'+me)||'{}')}catch(e){}let n=0;
+  EG.forEach(e=>{const on=P[e[7]]>e[8],im=$('eg_'+e[0]);if(on)n++;im.classList.toggle('on',on);if(on&&me&&!seen[e[0]]){im.classList.remove('nw');void im.offsetWidth;im.classList.add('nw');seen[e[0]]=1}});
+  if(me)try{localStorage.setItem('m1_egg_'+me,JSON.stringify(seen))}catch(e){}
+  $('cnt').textContent=`숨은 이야기 ${n}/${EG.length}`;$('mcnt').textContent=n?`그림 속 ${n}곳에 색이 들어왔어요`:'읽을수록 아래 그림에 색이 들어와요'}
+function egg(id,b){const e=EG.find(x=>x[0]===id);if(!e)return;const P=me?myP():[0,0,0,0],on=P[e[7]]>e[8];
+  b.classList.add('tap');setTimeout(()=>b.classList.remove('tap'),400);try{navigator.vibrate?.(8)}catch(x){}
+  const nt=$('note');nt.querySelector('b').textContent=e[5]+' · '+e[6];nt.querySelector('small').textContent=on?'읽었어요 ✦':`PART ${e[7]+1}의 「${e[9]}」까지 칠하면 색이 들어와요`;nt.classList.add('on');clearTimeout(noteT);noteT=setTimeout(()=>nt.classList.remove('on'),2600)}
 </script></body></html>
