@@ -97,7 +97,7 @@ function init(){const v=V();sent=JSON.stringify(v);send({hl:'init',S:bbCur(),V:v
 function town(){if(me&&!$('app').classList.contains('on')){try{home()}catch(e){}return}if(!me)return;const v=V(),j=JSON.stringify(v);if(j!==sent){sent=j;send({hl:'town',V:v})}}
 function unzoom(){try{const v=$('vp'),c='width=device-width,initial-scale=1,viewport-fit=cover';document.activeElement&&document.activeElement.blur&&document.activeElement.blur();v.setAttribute('content',c+',maximum-scale=1');setTimeout(()=>v.setAttribute('content',c),400)}catch(e){}}
 async function open(){if(!me)return;unzoom();$('app').classList.add('on');document.title='성경읽기표 · '+me;try{await Promise.race([watch(),new Promise(r=>setTimeout(r,2500))])}catch(e){}
-  const f=$('bbif');if(!f.src)f.src='bible.html?v=3';else init()}
+  const f=$('bbif');if(!f.src)f.src='bible.html?v=4';else init()}
 addEventListener('message',e=>{const f=$('bbif');if(e.source!==f.contentWindow)return;const d=e.data||{};
   if(d.hl==='ready')init();
   else if(d.hl==='close'){$('app').classList.remove('on');document.title='성경읽기표';home()}

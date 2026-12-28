@@ -172,7 +172,8 @@ $('snd').onclick=()=>{sound=!sound;$('snd').setAttribute('aria-pressed',sound);$
 
 /* 긋기 */
 const st=$('stage'),desk=$('desk'),pt=new Map;let cur=null,ink,fx=0,fy=0,tch=false,raf,panY=null;
-const loc=()=>{const r=st.getBoundingClientRect(),k=W/r.width;return[(fx-r.left-(tch?4:0))*k,(fy-r.top-(tch?30:0))*k]};
+/* 손가락으로 누른 바로 그 자리에 칠해요 */
+const loc=()=>{const r=st.getBoundingClientRect(),k=W/r.width;return[(fx-r.left)*k,(fy-r.top)*k]};
 const hand=(x,y,down)=>{const k=st.clientWidth/W,h=$('hand');h.style.transform=`translate(${x*k}px,${y*k-(down?4:12)}px) rotate(${down?-34:-30}deg)`;h.classList.add('on');h.classList.toggle('down',!!down)};
 function add(){let[x,y]=loc();x=Math.max(2,Math.min(W-2,x));y=Math.max(2,Math.min(H-2,y));const p=cur.p,n=p.length;
   if(n){const lx=p[n-2],ly=p[n-1];x=lx+(x-lx)*.62;y=ly+(y-ly)*.62;const v=Math.hypot(x-lx,y-ly);if(v<.9)return;rub(v)}
