@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>성경읽기표</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" id="vp" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#7a2231">
 <meta name="apple-mobile-web-app-title" content="성경읽기표">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #vs b{display:block;font:400 12px Jua,sans-serif;opacity:.7;margin-bottom:4px;letter-spacing:.04em}
 h1{font:400 22px/1.1 Jua,sans-serif;margin:0 0 12px}
 #form,#me{display:flex;flex-direction:column;gap:6px}
-#form input,#form select{font:inherit;font-size:14px;height:34px;border:0;border-radius:6px;padding:0 10px;background:#fdfdfb;color:#231f20;width:100%}
+#form input,#form select{font:inherit;font-size:16px;height:36px;border:0;border-radius:6px;padding:0 10px;background:#fdfdfb;color:#231f20;width:100%}
 .yb{font:400 15px Jua,sans-serif;height:36px;border-radius:6px;background:#fff04a;color:#231f20;margin-top:2px;width:100%}
 .sm{font-size:10.5px;opacity:.7;margin:2px 0 0}
 #msg{font-size:12px;color:#ffd0d6}#msg:empty{display:none}
@@ -95,7 +95,8 @@ function V(){const B=D.bible||{},G={};Object.keys(B).forEach(n=>{const u=D.users
 const send=m=>{try{$('bbif').contentWindow.postMessage(m,'*')}catch(e){}};
 function init(){const v=V();sent=JSON.stringify(v);send({hl:'init',S:bbCur(),V:v})}
 function town(){if(me&&!$('app').classList.contains('on')){try{home()}catch(e){}return}if(!me)return;const v=V(),j=JSON.stringify(v);if(j!==sent){sent=j;send({hl:'town',V:v})}}
-async function open(){if(!me)return;$('app').classList.add('on');document.title='성경읽기표 · '+me;try{await Promise.race([watch(),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+function unzoom(){try{const v=$('vp'),c='width=device-width,initial-scale=1,viewport-fit=cover';document.activeElement&&document.activeElement.blur&&document.activeElement.blur();v.setAttribute('content',c+',maximum-scale=1');setTimeout(()=>v.setAttribute('content',c),400)}catch(e){}}
+async function open(){if(!me)return;unzoom();$('app').classList.add('on');document.title='성경읽기표 · '+me;try{await Promise.race([watch(),new Promise(r=>setTimeout(r,2500))])}catch(e){}
   const f=$('bbif');if(!f.src)f.src='bible.html?v=3';else init()}
 addEventListener('message',e=>{const f=$('bbif');if(e.source!==f.contentWindow)return;const d=e.data||{};
   if(d.hl==='ready')init();
