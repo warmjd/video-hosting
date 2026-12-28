@@ -31,10 +31,10 @@ body{background:#7a2231;color:#fff4ea;font:16px/1.5 "IBM Plex Sans KR","Apple SD
   <p class="sub">형광펜으로 칠하며 함께 읽어요</p>
   <label for="nm">이름</label><input id="nm" maxlength="8" autocomplete="username" placeholder="이름 (1~8자)">
   <label for="pin">비밀번호</label><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="숫자 4자리">
-  <div id="vrow" hidden style="display:flex;flex-direction:column;gap:12px"><label for="vsel">내 마을</label><select id="vsel"></select><input id="vin" maxlength="12" placeholder="마을 이름 직접 적기" hidden></div>
+  <div id="vrow" hidden style="display:flex;flex-direction:column;gap:12px"><label for="vsel">내 마을</label><select id="vsel"></select></div>
   <button id="go">들어가기</button>
   <div id="msg" role="status"></div>
-  <p class="sm">처음이면 이름과 비밀번호를 정하는 순간 계정이 만들어져요.<br>슬로우마피아 계정이 있으면 그대로 들어오면 돼요.</p>
+  <p class="sm">처음이면 이름과 비밀번호를 정하는 순간 계정이 만들어져요.</p>
 </div>
 <div id="app"><iframe id="bbif" title="성경읽기표"></iframe></div>
 <div id="acc" onclick="if(event.target===this)this.classList.remove('on')"><div><h2 id="accn"></h2><p id="accv"></p><button class="k" id="back">읽기표로 돌아가기</button><button id="out">로그아웃</button></div></div>
@@ -43,36 +43,36 @@ import{initializeApp}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-app
 import{getDatabase,ref,set,onValue,runTransaction}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 const cfg={apiKey:"AIzaSyBk2bAqCq_SGeiPJUvoPTRMk0zk3psVewU",authDomain:"jowonu-107aa.firebaseapp.com",databaseURL:"https://jowonu-107aa-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"jowonu-107aa",storageBucket:"jowonu-107aa.firebasestorage.app",messagingSenderId:"332313627395",appId:"1:332313627395:web:eb5e98f35ff3070129f736"};
 const db=getDatabase(initializeApp(cfg)),DBB='m1',$=i=>document.getElementById(i);
-/* 슬로우마피아와 같은 계정·같은 저장 위치를 써요
+/* 저장 위치
    m1/users/{이름}   계정 (읽기표로만 만든 계정은 bo:1)
    m1/vil/{이름}     내 마을
    m1/bible/{이름}   파트별 읽은 칸 4개 + 마지막 칠한 날 (마을에 공유)
    m1/bibleS/{이름}  칠한 획 (본인만 불러와요) */
-const D={users:{},vil:{},bible:{},mem:{}},ISO_SEED=['조동명','꼬북린','은비땅'];let me=localStorage.getItem('m1_me')||'',loaded=0,bbSrv=null,bbSub='',sent='';
+const D={users:{},vil:{},bible:{},mem:{},vlist:{}},ISO_SEED=['조동명','꼬북린','은비땅'];let me=localStorage.getItem('m1_me')||'',loaded=0,bbSrv=null,bbSub='',sent='';
 async function H(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const isIso=n=>ISO_SEED.includes(n)||!!D.mem[n];
-let got=0;const need=4,ready=()=>{if(++got===need){loaded=1;boot()}};
+let got=0;const need=5,ready=()=>{if(++got===need){loaded=1;boot()}};
 onValue(ref(db,DBB+'/users'),x=>{D.users=x.val()||{};if(!loaded)ready();else town()});
-onValue(ref(db,DBB+'/vil'),x=>{D.vil=x.val()||{};if(!loaded){ready();vils()}else town()});
+onValue(ref(db,DBB+'/vil'),x=>{D.vil=x.val()||{};if(!loaded)ready();else town()});
 onValue(ref(db,DBB+'/bible'),x=>{D.bible=x.val()||{};if(!loaded)ready();else town()});
+onValue(ref(db,DBB+'/vlist'),x=>{D.vlist=x.val()||{};if(!loaded)ready();else vils()});
 onValue(ref(db,DBB+'/vr/물결마을/mem'),x=>{D.mem=x.val()||{};if(!loaded)ready();else town()});
-function vils(){const c={};Object.entries(D.vil).forEach(([n,v])=>{if(v&&v!=='물결마을'&&!isIso(n))c[v]=(c[v]||0)+1});const L=Object.keys(c).sort((a,b)=>c[b]-c[a]);if(!L.includes('원우마을'))L.unshift('원우마을');
-  $('vsel').innerHTML='<option value="">마을 고르기</option>'+L.map(v=>`<option>${v.replace(/[<>&"]/g,'')}</option>`).join('')+'<option value="__">직접 적기</option>'}
-$('vsel').onchange=()=>{$('vin').hidden=$('vsel').value!=='__'};
-$('nm').oninput=()=>{const n=$('nm').value.trim(),u=D.users[n];$('vrow').hidden=!n||!!(u&&D.vil[n]);$('go').textContent=n&&!u?'계정 만들고 들어가기':'들어가기'};
+const vOff=()=>['원우마을',...Object.keys(D.vlist||{}).filter(k=>k!=='원우마을'&&k!=='물결마을'&&k!=='_main').sort((a,b)=>a.localeCompare(b,'ko'))];
+function vils(){$('vsel').innerHTML='<option value="">마을 고르기</option>'+vOff().map(v=>`<option>${v.replace(/[<>&"]/g,'')}</option>`).join('')}
+$('nm').oninput=()=>{const n=$('nm').value.trim(),u=D.users[n];$('vrow').hidden=!n||!!(u&&D.vil[n]&&vOff().includes(D.vil[n]));$('go').textContent=n&&!u?'계정 만들고 들어가기':'들어가기'};
 const say=t=>{$('msg').textContent=t};
 $('go').onclick=async()=>{if(!loaded)return say('잠시만요, 불러오는 중이에요');const n=$('nm').value.trim(),p=$('pin').value.trim();
   if(!/^[가-힣A-Za-z0-9]{1,8}$/.test(n))return say('이름은 한글·영문·숫자 1~8자예요');if(!/^\d{4}$/.test(p))return say('비밀번호는 숫자 4자리예요');
   if(isIso(n))return say('이 이름은 쓸 수 없어요. 다른 이름으로 만들어 주세요');
-  let v=$('vsel').value==='__'?$('vin').value.trim().replace(/[.#$\[\]\/]/g,'').slice(0,12):$('vsel').value;
+  let v=vOff().includes($('vsel').value)?$('vsel').value:'';
   const u=D.users[n],h=await H(n+'|'+p+'|m1');
   if(u){if(u.bot)return say('이 이름은 쓸 수 없어요');if(u.pin!==h)return say('비밀번호가 달라요');
     if(u.rs){let np='';for(let i=0;i<3&&!/^\d{4}$/.test(np);i++){np=(prompt('비밀번호가 0000으로 초기화되어 있어요.\n앞으로 쓸 새 비밀번호 숫자 4자리를 정해 주세요')||'').trim();if(np==='0000')np=''}
       if(/^\d{4}$/.test(np)){await set(ref(db,DBB+'/users/'+n+'/pin'),await H(n+'|'+np+'|m1'));await set(ref(db,DBB+'/users/'+n+'/rs'),null);alert('새 비밀번호로 바꿨어요')}}}
   else{if(!v)return say('내 마을을 골라 주세요');if(v==='물결마을')return say('다른 마을 이름을 적어 주세요');await set(ref(db,DBB+'/users/'+n),{pin:h,bo:1})}
-  if(v&&!D.vil[n]&&v!=='물결마을')await set(ref(db,DBB+'/vil/'+n),v);
+  if(u&&!(D.vil[n]&&vOff().includes(D.vil[n]))&&!v)return say('내 마을을 골라 주세요');if(v&&!(D.vil[n]&&vOff().includes(D.vil[n])))await set(ref(db,DBB+'/vil/'+n),v);
   me=n;localStorage.setItem('m1_me',n);say('');open()};
-function boot(){if(me&&D.users[me]&&!isIso(me))open();else{me='';$('nm').focus()}}
+function boot(){vils();if(me&&D.users[me]&&!isIso(me))open();else{me='';$('nm').focus()}}
 
 /* ---- 저장: 먼저 폰에, 연결되면 서버로 ---- */
 const bbDay=()=>new Date().toLocaleDateString('sv'),bbK=n=>'m1_bible_'+n;
