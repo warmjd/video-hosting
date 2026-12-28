@@ -4767,7 +4767,7 @@ function bbTown(){const B=D.bible||{},U=ISO?(RAW.users||{}):D.users,G={};Object.
  const ks=Object.keys(G).sort((a,b)=>(b===myV)-(a===myV)||(a==='마을 미정')-(b==='마을 미정')||a.localeCompare(b,'ko'));const t=bbDay();
  return{me,groups:ks.map(k=>({nm:k,L:G[k].sort((a,b)=>a.localeCompare(b,'ko')).map(n=>n===me?{n,me:1,p:[0,0,0,0],t:0}:{n,p:((B[n]||{}).p||[0,0,0,0]).map(x=>x|0),t:(B[n]||{}).d===t})}))}}
 const bbV=()=>{const o=bbTown();return{g:o.groups,me:o.me,cur:0}};
-window.bbOpen=()=>{if(ISO)return;if(!me)return toast('로그인하면 읽기표를 쓸 수 있어요');bbWatch();const ov=$('bbov'),f=$('bbif');ov.hidden=false;document.body.style.overflow='hidden';bbOpenNow=1;if(!f.src)f.src='bible.html?v=1';else bbInit()};
+window.bbOpen=()=>{if(ISO)return;if(!me)return toast('로그인하면 읽기표를 쓸 수 있어요');bbWatch();const ov=$('bbov'),f=$('bbif');ov.hidden=false;document.body.style.overflow='hidden';bbOpenNow=1;if(!f.src)f.src='bible.html?v=2';else bbInit()};
 function bbClose(){$('bbov').hidden=true;document.body.style.overflow='';bbOpenNow=0;bbDue()}
 function bbSend(m){try{$('bbif').contentWindow.postMessage(m,'*')}catch(e){}}
 function bbInit(){const V=bbV();bbTownSent=JSON.stringify(V);bbSend({hl:'init',S:bbCur(),V})}

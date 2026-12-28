@@ -144,7 +144,7 @@ let M=marks(S.s);const isRead=(d,c)=>M.has(d*5+c);
 const nextOf=c=>{for(let d=0;d<180;d++)if(!isRead(d,c))return d;return -1};
 
 function sheet(){const u=n=>`calc(${n}*var(--u))`,box=(c,y,h,t,k='')=>`<span class="${k}" style="left:${u(X[c])};top:${u(y)};width:${u(X[c+1]-X[c])};height:${u(h)}"${k==='ok'?` id="ok${t}"`:''}>${k==='ok'?'':t}</span>`;
-  let h='<h2>파노플리아 성경읽기표</h2>'+['순','PART 1','PART 2','PART 3','PART 4','확인'].map((t,c)=>box(c,T,HH,t,'h')).join('');
+  let h='<h2>성경읽기표</h2>'+['순','PART 1','PART 2','PART 3','PART 4','확인'].map((t,c)=>box(c,T,HH,t,'h')).join('');
   for(let r=0;r<30;r++){const d=pg*30+r;h+=[d+1,...R[d]].map((t,c)=>box(c,T+HH+r*RH,RH,t,c===1||c===3?'g':'')).join('')+box(5,T+HH+r*RH,RH,r,'ok')}
   $('sheet').innerHTML=h+`<div id="frame" style="left:${u(X[0])};top:${u(T)};width:${u(X[6]-X[0])};height:${u(HH+30*RH)}"></div><p>designed by goo ju-young · ${pg+1} / 6</p>`}
 function status(){
