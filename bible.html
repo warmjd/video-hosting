@@ -36,6 +36,10 @@ header button[aria-pressed=true]{background:var(--cream);color:#5c1622;height:36
 #desk{flex:1 1 0;overflow-y:auto;overflow-x:hidden;position:relative;overscroll-behavior:contain}
 #stage{--u:calc(min(100vw - 16px,544px)/400);position:relative;width:calc(400*var(--u));height:calc(1046*var(--u));margin:0 auto 24px;color:var(--ink);background-color:var(--paper);box-shadow:0 2px 0 #0002,0 14px 30px #0006;touch-action:pan-y;
 background-image:linear-gradient(90deg,transparent 49.7%,#0000000d 49.9%,#ffffffb0 50.2%,transparent 50.7%),linear-gradient(transparent 49.85%,#00000014 49.95%,#ffffffb0 50.1%,transparent 50.3%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .27 0 0 0 0 .22 0 0 0 .22 -.05'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+#vs{position:relative;z-index:5;width:min(100% - 24px,520px);margin:4px auto 10px;background:#fdfdfb;color:#231f20;border-radius:4px;padding:12px 40px 12px 16px;box-shadow:0 6px 16px #0006;rotate:-.6deg;animation:vsin .5s ease-out}
+#vs::before{content:'';position:absolute;left:14px;top:-7px;width:54px;height:16px;background:#fff04acc;rotate:-4deg}
+#vs b{font:400 17px/1.2 Jua,sans-serif;color:#7a2231}#vs p{margin:4px 0 0;font-size:15px;line-height:1.6}#vs small{display:block;margin-top:4px;font-size:11px;color:#8a8583}#vsx{position:absolute;right:4px;top:4px;width:36px;height:36px;font-size:16px;color:#8a8583}
+@keyframes vsin{from{opacity:0;translate:0 -10px}}
 #stage.pen{touch-action:none;cursor:none}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply;pointer-events:none}
 #live{opacity:.88}
@@ -49,7 +53,7 @@ background-image:linear-gradient(90deg,transparent 49.7%,#0000000d 49.9%,#ffffff
 #hand{position:absolute;left:0;top:0;width:44px;height:210px;margin-left:-22px;transform-origin:22px 0;pointer-events:none;opacity:0;transition:opacity .18s;z-index:3;filter:drop-shadow(10px 9px 5px #0005)}
 #hand.on{opacity:1}#hand.down{filter:drop-shadow(3px 3px 2px #0006)}
 </style>
-<main id="desk"><div id="stage"><div id="sheet"></div><canvas id="base"></canvas><canvas id="live"></canvas><div id="hand"></div></div>
+<main id="desk"><div id="vs" hidden><button id="vsx" aria-label="말씀 카드 닫기">✕</button><b id="vsr"></b><p id="vst"></p><small id="vsn"></small></div><div id="stage"><div id="sheet"></div><canvas id="base"></canvas><canvas id="live"></canvas><div id="hand"></div></div>
 <style>
 #town{max-width:640px;margin:auto;padding:6px 14px 28px}
 #town nav{display:flex;gap:6px}#town nav button{flex:1;height:46px;border-radius:10px;background:var(--deep);font:400 18px Jua,sans-serif}
@@ -99,6 +103,9 @@ const X=[8,40,138,223,303,365,392],T=56,HH=28,RH=31,W=400,H=1046,KEY='hl-bible-v
 let S={s:[],day:''},pg=0,pen=-1,sound=true,vil=0;
 /* 슬로우마피아 안에서 열리면 게임 계정에 저장 (부모 창이 서버·오프라인 저장을 맡아요) */
 const EMB=window.parent!==window;let VD=null,VLIT={};
+/* 말씀 카드: 열 때와 하루치(네 파트)를 다 칠했을 때 무작위로 */
+let VW=[["디모데후서 3:16-17", "모든 성경은 하나님의 감동으로 된 것으로 교훈과 책망과 바르게 함과 의로 교육하기에 유익하니 이는 하나님의 사람으로 온전케 하며 모든 선한 일을 행하기에 온전케 하려 함이니라"], ["히브리서 4:12", "하나님의 말씀은 살았고 운동력이 있어 좌우에 날선 어떤 검보다도 예리하여 혼과 영과 및 관절과 골수를 찔러 쪼개기까지 하며 또 마음의 생각과 뜻을 감찰하나니"], ["히브리서 4:13", "지으신 것이 하나도 그 앞에 나타나지 않음이 없고 우리의 결산을 받으실 자의 눈 앞에 만물이 벌거벗은 것같이 드러나느니라"], ["히브리서 4:14", "그러므로 우리에게 큰 대제사장이 있으니 승천하신 자 곧 하나님 아들 예수시라 우리가 믿는 도리를 굳게 잡을지어다"], ["히브리서 4:15", "우리에게 있는 대제사장은 우리 연약함을 체휼하지 아니하는 자가 아니요 모든 일에 우리와 한결같이 시험을 받은 자로되 죄는 없으시니라"], ["히브리서 4:16", "그러므로 우리가 긍휼하심을 받고 때를 따라 돕는 은혜를 얻기 위하여 은혜의 보좌 앞에 담대히 나아갈 것이니라"], ["이사야 40:8", "풀은 마르고 꽃은 시드나 우리 하나님의 말씀은 영영히 서리라 하라"], ["베드로전서 1:24-25", "그러므로 모든 육체는 풀과 같고 그 모든 영광이 풀의 꽃과 같으니 풀은 마르고 꽃은 떨어지되 오직 주의 말씀은 세세토록 있도다 하였으니 너희에게 전한 복음이 곧 이 말씀이니라"], ["시편 119:105", "주의 말씀은 내 발에 등이요 내 길에 빛이니이다"], ["시편 119:103", "주의 말씀의 맛이 내게 어찌 그리 단지요 내 입에 꿀보다 더 다니이다"], ["시편 119:11", "내가 주께 범죄치 아니하려 하여 주의 말씀을 내 마음에 두었나이다"], ["시편 1:2", "오직 여호와의 율법을 즐거워하여 그 율법을 주야로 묵상하는 자로다"], ["여호수아 1:8", "이 율법책을 네 입에서 떠나지 말게 하며 주야로 그것을 묵상하여 그 가운데 기록한 대로 다 지켜 행하라 그리하면 네 길이 평탄하게 될 것이며 네가 형통하리라"], ["이사야 55:11", "내 입에서 나가는 말도 헛되이 내게로 돌아오지 아니하고 나의 뜻을 이루며 나의 명하여 보낸 일에 형통하리라"], ["마태복음 4:4", "사람이 떡으로만 살 것이 아니요 하나님의 입으로 나오는 모든 말씀으로 살 것이라 하였느니라"], ["마태복음 24:35", "천지는 없어질지언정 내 말은 없어지지 아니하리라"], ["요한복음 1:1", "태초에 말씀이 계시니라 이 말씀이 하나님과 함께 계셨으니 이 말씀은 곧 하나님이시니라"], ["로마서 10:17", "그러므로 믿음은 들음에서 나며 들음은 그리스도의 말씀으로 말미암았느니라"], ["골로새서 3:16", "그리스도의 말씀이 너희 속에 풍성히 거하여 모든 지혜로 피차 가르치며 권면하고 시와 찬미와 신령한 노래를 부르며 마음에 감사함으로 하나님을 찬양하고"], ["야고보서 1:22", "너희는 도를 행하는 자가 되고 듣기만 하여 자신을 속이는 자가 되지 말라"]],VTR='개역한글',vLast=-1;
+function verse(){if(!VW.length)return;let i=Math.floor(Math.random()*VW.length);if(VW.length>1&&i===vLast)i=(i+1)%VW.length;vLast=i;const v=VW[i];$('vsr').textContent=v[0];$('vst').textContent=v[1];$('vsn').textContent=VTR;$('vs').hidden=false;$('vs').style.animation='none';void $('vs').offsetWidth;$('vs').style.animation=''}
 if(!EMB){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.s))S=v}catch(e){}}
 const cnt=()=>[1,2,3,4].map(c=>{let k=0;for(let d=0;d<180;d++)k+=isRead(d,c);return k});
 const save=()=>{if(EMB){try{parent.postMessage({hl:'save',S,p:cnt()},'*')}catch(e){}}else{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}};
@@ -181,7 +188,7 @@ function loop(){if(!cur)return;const r=desk.getBoundingClientRect(),b=fy-(r.bott
   if(m&&b>0)desk.scrollTop+=Math.min(7,1+b/8);else if(m&&t>0)desk.scrollTop-=Math.min(7,1+t/8);if(b>0||t>0)add();raf=requestAnimationFrame(loop)}
 function finish(keep){if(!cur)return;cancelAnimationFrame(raf);hush();const s=cur;cur=null;$('hand').classList.remove('down');if(tch)$('hand').classList.remove('on');
   if(!keep){clr(live,lc);return}ink.end();stamp();const was=M;S.s.push(s);S.day=today();M=marks(S.s);save();status();
-  const n=[...M].filter(k=>!was.has(k));if(n.length){try{navigator.vibrate?.(9)}catch(e){}const k=n[n.length-1];tip(n.length>1?`${n.length}칸 읽음`:`${R[Math.floor(k/5)][k%5-1]} 읽음`,1500)}}
+  const n=[...M].filter(k=>!was.has(k));{const dn=new Set(n.map(k=>Math.floor(k/5)));for(const d of dn)if([1,2,3,4].every(c=>isRead(d,c))){setTimeout(verse,900);break}}if(n.length){try{navigator.vibrate?.(9)}catch(e){}const k=n[n.length-1];tip(n.length>1?`${n.length}칸 읽음`:`${R[Math.floor(k/5)][k%5-1]} 읽음`,1500)}}
 st.addEventListener('pointerdown',e=>{if(pen<0){if(e.pointerType!=='touch')tip('아래에서 형광펜을 먼저 집어 주세요.');return}
   if(e.pointerType==='mouse'&&e.button)return;e.preventDefault();try{st.setPointerCapture(e.pointerId)}catch(x){}pt.set(e.pointerId,e.clientY);
   if(pt.size>1){finish(cur&&cur.p.length>16);panY=null;return}
@@ -229,9 +236,10 @@ const tab=n=>{$('t1').setAttribute('aria-pressed',!n);$('t2').setAttribute('aria
 $('t1').onclick=()=>tab(0);$('t2').onclick=()=>tab(1);
 let lw=0;const ro=new ResizeObserver(()=>{const w=st.clientWidth;if(w&&w!==lw){lw=w;size()}});ro.observe(st);
 if(EMB){$('xx').hidden=false;$('xx').onclick=()=>{try{parent.postMessage({hl:'close'},'*')}catch(e){}};
-  addEventListener('message',e=>{const d=e.data||{};if(d.hl==='init'){if(d.S&&Array.isArray(d.S.s))S=d.S;M=marks(S.s);if(d.V){VD=d.V;vil=d.V.cur||0}go(0);if(!S.s.length)tip('아래에서 형광펜을 집어 칠해 보세요.',6000)}
+  addEventListener('message',e=>{const d=e.data||{};if(d.hl==='init'){if(Array.isArray(d.W)&&d.W.length)VW=d.W;if(d.WT)VTR=d.WT;verse();if(d.S&&Array.isArray(d.S.s))S=d.S;M=marks(S.s);if(d.V){VD=d.V;vil=d.V.cur||0}go(0);if(!S.s.length)tip('아래에서 형광펜을 집어 칠해 보세요.',6000)}
     else if(d.hl==='town'){const c=vil;VD=d.V;vil=c;if(!$('town').hidden)town()}});
   parent.postMessage({hl:'ready'},'*')}
-go(0);if(!EMB)tip('아래에서 형광펜을 집어 칠해 보세요.',6000);
+$('vsx').onclick=()=>{$('vs').hidden=true};
+go(0);if(!EMB){tip('아래에서 형광펜을 집어 칠해 보세요.',6000);verse()}
 }
 </script></body></html>
