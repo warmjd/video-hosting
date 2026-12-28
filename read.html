@@ -4,13 +4,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#7a2231">
 <meta name="apple-mobile-web-app-title" content="성경읽기표">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="/icons/icon-read-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-read-192.png">
+<link rel="manifest" href="/read.webmanifest">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=Jua&display=swap">
 <style>
 html,body{height:100%;margin:0}
 body{background:#7a2231;color:#fff4ea;font:16px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif}
 *{box-sizing:border-box}
-#gate{max-width:380px;margin:0 auto;padding:48px 22px 30px;display:flex;flex-direction:column;gap:12px}
+#hero{position:relative;width:100%;max-width:520px;margin:0 auto;aspect-ratio:120/76;background:url(/icons/read-hero.png) center/100% 100% no-repeat;image-rendering:pixelated}
+#hero i{position:absolute;width:calc(100%/120);height:calc(100%/76);background:#fff04a;opacity:0;animation:tw 3.2s steps(1) infinite}
+@media(prefers-reduced-motion:reduce){#hero i{animation:none}}
+@keyframes tw{0%,100%{opacity:0}40%,60%{opacity:1}}
+#gate{max-width:380px;margin:0 auto;padding:4px 22px 30px;display:flex;flex-direction:column;gap:12px}
 #gate h1{font:400 32px/1.1 Jua,sans-serif;margin:0;text-align:center}
+#app.on~#hero,body.in #hero{display:none}
 #gate .sub{text-align:center;margin:0 0 14px;opacity:.85;font-size:15px}
 #gate label{font-size:14px;font-weight:600;margin-bottom:-6px}
 #gate input,#gate select{font:inherit;height:50px;border:0;border-radius:12px;padding:0 14px;background:#fdfdfb;color:#231f20;width:100%}
@@ -26,6 +35,7 @@ body{background:#7a2231;color:#fff4ea;font:16px/1.5 "IBM Plex Sans KR","Apple SD
 #acc button{display:block;width:100%;height:50px;border-radius:12px;border:1.5px solid #8a8583;background:#fff;font:600 16px inherit;margin-top:8px;color:#231f20}
 #acc button.k{background:#7a2231;color:#fff;border-color:#7a2231}
 </style></head><body>
+<div id="hero" aria-hidden="true"><i style="left:calc(100%*8/120);top:calc(100%*5/76)"></i><i style="left:calc(100%*44/120);top:calc(100%*9/76);animation-delay:1.1s"></i><i style="left:calc(100%*79/120);top:calc(100%*6/76);animation-delay:2.2s"></i></div>
 <div id="gate">
   <h1>성경읽기표</h1>
   <p class="sub">형광펜으로 칠하며 함께 읽어요</p>
@@ -57,7 +67,7 @@ onValue(ref(db,DBB+'/vil'),x=>{D.vil=x.val()||{};if(!loaded)ready();else town()}
 onValue(ref(db,DBB+'/bible'),x=>{D.bible=x.val()||{};if(!loaded)ready();else town()});
 onValue(ref(db,DBB+'/vlist'),x=>{D.vlist=x.val()||{};if(!loaded)ready();else vils()});
 onValue(ref(db,DBB+'/vr/물결마을/mem'),x=>{D.mem=x.val()||{};if(!loaded)ready();else town()});
-const VBASE=['예솔마을','은비마을','성은마을'];const vOff=()=>['원우마을',...[...new Set([...VBASE,...Object.keys(D.vlist||{})])].filter(k=>k!=='원우마을'&&k!=='물결마을'&&k!=='_main').sort((a,b)=>a.localeCompare(b,'ko'))];
+const VBASE=['예솔마을','은비마을','성은마을','채운마을','채은마을','충만마을'];const vOff=()=>['원우마을',...[...new Set([...VBASE,...Object.keys(D.vlist||{})])].filter(k=>k!=='원우마을'&&k!=='물결마을'&&k!=='_main').sort((a,b)=>a.localeCompare(b,'ko'))];
 function vils(){$('vsel').innerHTML='<option value="">마을 고르기</option>'+vOff().map(v=>`<option>${v.replace(/[<>&"]/g,'')}</option>`).join('')}
 $('nm').oninput=()=>{const n=$('nm').value.trim(),u=D.users[n];$('vrow').hidden=!n||!!(u&&D.vil[n]&&vOff().includes(D.vil[n]));$('go').textContent=n&&!u?'계정 만들고 들어가기':'들어가기'};
 const say=t=>{$('msg').textContent=t};
@@ -95,7 +105,7 @@ function V(){const B=D.bible||{},G={};Object.keys(B).forEach(n=>{const u=D.users
 const send=m=>{try{$('bbif').contentWindow.postMessage(m,'*')}catch(e){}};
 function init(){const v=V();sent=JSON.stringify(v);send({hl:'init',S:bbCur(),V:v})}
 function town(){if(!me||!$('app').classList.contains('on'))return;const v=V(),j=JSON.stringify(v);if(j!==sent){sent=j;send({hl:'town',V:v})}}
-async function open(){$('gate').style.display='none';$('app').classList.add('on');document.title='성경읽기표 · '+me;try{await Promise.race([watch(),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+async function open(){$('gate').style.display='none';document.body.classList.add('in');$('app').classList.add('on');document.title='성경읽기표 · '+me;try{await Promise.race([watch(),new Promise(r=>setTimeout(r,2500))])}catch(e){}
   const f=$('bbif');if(!f.src)f.src='bible.html?v=1';else init()}
 addEventListener('message',e=>{const f=$('bbif');if(e.source!==f.contentWindow)return;const d=e.data||{};
   if(d.hl==='ready')init();
