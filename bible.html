@@ -36,10 +36,6 @@ header button[aria-pressed=true]{background:var(--cream);color:#5c1622;height:36
 #desk{flex:1 1 0;overflow-y:auto;overflow-x:hidden;position:relative;overscroll-behavior:contain}
 #stage{--u:calc(min(100vw - 16px,544px)/400);position:relative;width:calc(400*var(--u));height:calc(1046*var(--u));margin:0 auto 24px;color:var(--ink);background-color:var(--paper);box-shadow:0 2px 0 #0002,0 14px 30px #0006;touch-action:pan-y;
 background-image:linear-gradient(90deg,transparent 49.7%,#0000000d 49.9%,#ffffffb0 50.2%,transparent 50.7%),linear-gradient(transparent 49.85%,#00000014 49.95%,#ffffffb0 50.1%,transparent 50.3%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .27 0 0 0 0 .22 0 0 0 .22 -.05'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
-#vs{position:relative;z-index:5;width:min(100% - 24px,520px);margin:4px auto 10px;background:#fdfdfb;color:#231f20;border-radius:4px;padding:12px 40px 12px 16px;box-shadow:0 6px 16px #0006;rotate:-.6deg;animation:vsin .5s ease-out}
-#vs::before{content:'';position:absolute;left:14px;top:-7px;width:54px;height:16px;background:#fff04acc;rotate:-4deg}
-#vs b{font:400 17px/1.2 Jua,sans-serif;color:#7a2231}#vs p{margin:4px 0 0;font-size:15px;line-height:1.6}#vs small{display:block;margin-top:4px;font-size:11px;color:#8a8583}#vsx{position:absolute;right:4px;top:4px;width:36px;height:36px;font-size:16px;color:#8a8583}
-@keyframes vsin{from{opacity:0;translate:0 -10px}}
 #stage.pen{touch-action:none;cursor:none}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply;pointer-events:none}
 #live{opacity:.88}
@@ -53,7 +49,7 @@ background-image:linear-gradient(90deg,transparent 49.7%,#0000000d 49.9%,#ffffff
 #hand{position:absolute;left:0;top:0;width:44px;height:210px;margin-left:-22px;transform-origin:22px 0;pointer-events:none;opacity:0;transition:opacity .18s;z-index:3;filter:drop-shadow(10px 9px 5px #0005)}
 #hand.on{opacity:1}#hand.down{filter:drop-shadow(3px 3px 2px #0006)}
 </style>
-<main id="desk"><div id="vs" hidden><button id="vsx" aria-label="말씀 카드 닫기">✕</button><b id="vsr"></b><p id="vst"></p><small id="vsn"></small></div><div id="stage"><div id="sheet"></div><canvas id="base"></canvas><canvas id="live"></canvas><div id="hand"></div></div>
+<main id="desk"><div id="stage"><div id="sheet"></div><canvas id="base"></canvas><canvas id="live"></canvas><div id="hand"></div></div>
 <style>
 #town{max-width:640px;margin:auto;padding:6px 14px 28px}
 #town nav{display:flex;gap:6px}#town nav button{flex:1;height:46px;border-radius:10px;background:var(--deep);font:400 18px Jua,sans-serif}
@@ -103,9 +99,6 @@ const X=[8,40,138,223,303,365,392],T=56,HH=28,RH=31,W=400,H=1046,KEY='hl-bible-v
 let S={s:[],day:''},pg=0,pen=-1,sound=true,vil=0;
 /* 슬로우마피아 안에서 열리면 게임 계정에 저장 (부모 창이 서버·오프라인 저장을 맡아요) */
 const EMB=window.parent!==window;let VD=null,VLIT={};
-/* 말씀 카드: 열 때와 하루치(네 파트)를 다 칠했을 때 무작위로 */
-let VW=[],VTR='',vLast=-1;
-function verse(){if(!VW.length)return;let i=Math.floor(Math.random()*VW.length);if(VW.length>1&&i===vLast)i=(i+1)%VW.length;vLast=i;const v=VW[i];$('vsr').textContent=v[0];$('vst').textContent=v[1];$('vsn').textContent=VTR;$('vs').hidden=false;$('vs').style.animation='none';void $('vs').offsetWidth;$('vs').style.animation=''}
 if(!EMB){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.s))S=v}catch(e){}}
 const cnt=()=>[1,2,3,4].map(c=>{let k=0;for(let d=0;d<180;d++)k+=isRead(d,c);return k});
 const save=()=>{if(EMB){try{parent.postMessage({hl:'save',S,p:cnt()},'*')}catch(e){}}else{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}};
@@ -188,7 +181,7 @@ function loop(){if(!cur)return;const r=desk.getBoundingClientRect(),b=fy-(r.bott
   if(m&&b>0)desk.scrollTop+=Math.min(7,1+b/8);else if(m&&t>0)desk.scrollTop-=Math.min(7,1+t/8);if(b>0||t>0)add();raf=requestAnimationFrame(loop)}
 function finish(keep){if(!cur)return;cancelAnimationFrame(raf);hush();const s=cur;cur=null;$('hand').classList.remove('down');if(tch)$('hand').classList.remove('on');
   if(!keep){clr(live,lc);return}ink.end();stamp();const was=M;S.s.push(s);S.day=today();M=marks(S.s);save();status();
-  const n=[...M].filter(k=>!was.has(k));{const dn=new Set(n.map(k=>Math.floor(k/5)));for(const d of dn)if([1,2,3,4].every(c=>isRead(d,c))){setTimeout(verse,900);break}}if(n.length){try{navigator.vibrate?.(9)}catch(e){}const k=n[n.length-1];tip(n.length>1?`${n.length}칸 읽음`:`${R[Math.floor(k/5)][k%5-1]} 읽음`,1500)}}
+  const n=[...M].filter(k=>!was.has(k));if(n.length){try{navigator.vibrate?.(9)}catch(e){}const k=n[n.length-1];tip(n.length>1?`${n.length}칸 읽음`:`${R[Math.floor(k/5)][k%5-1]} 읽음`,1500)}}
 st.addEventListener('pointerdown',e=>{if(pen<0){if(e.pointerType!=='touch')tip('아래에서 형광펜을 먼저 집어 주세요.');return}
   if(e.pointerType==='mouse'&&e.button)return;e.preventDefault();try{st.setPointerCapture(e.pointerId)}catch(x){}pt.set(e.pointerId,e.clientY);
   if(pt.size>1){finish(cur&&cur.p.length>16);panY=null;return}
@@ -236,10 +229,9 @@ const tab=n=>{$('t1').setAttribute('aria-pressed',!n);$('t2').setAttribute('aria
 $('t1').onclick=()=>tab(0);$('t2').onclick=()=>tab(1);
 let lw=0;const ro=new ResizeObserver(()=>{const w=st.clientWidth;if(w&&w!==lw){lw=w;size()}});ro.observe(st);
 if(EMB){$('xx').hidden=false;$('xx').onclick=()=>{try{parent.postMessage({hl:'close'},'*')}catch(e){}};
-  addEventListener('message',e=>{const d=e.data||{};if(d.hl==='init'){if(Array.isArray(d.W)&&d.W.length)VW=d.W;if(d.WT)VTR=d.WT;verse();if(d.S&&Array.isArray(d.S.s))S=d.S;M=marks(S.s);if(d.V){VD=d.V;vil=d.V.cur||0}go(0);if(!S.s.length)tip('아래에서 형광펜을 집어 칠해 보세요.',6000)}
+  addEventListener('message',e=>{const d=e.data||{};if(d.hl==='init'){if(d.S&&Array.isArray(d.S.s))S=d.S;M=marks(S.s);if(d.V){VD=d.V;vil=d.V.cur||0}go(0);if(!S.s.length)tip('아래에서 형광펜을 집어 칠해 보세요.',6000)}
     else if(d.hl==='town'){const c=vil;VD=d.V;vil=c;if(!$('town').hidden)town()}});
   parent.postMessage({hl:'ready'},'*')}
-$('vsx').onclick=()=>{$('vs').hidden=true};
 go(0);if(!EMB)tip('아래에서 형광펜을 집어 칠해 보세요.',6000);
 }
 </script></body></html>
